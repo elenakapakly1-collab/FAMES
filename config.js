@@ -8,5 +8,4 @@ const firebaseConfig = {
   measurementId: "G-J3FGT3GVNL"
 };
 
-const BOT_TOKEN = "ВСТАВЬТЕ_ТОКЕН_БОТА";
 const ADMIN_SUFFIX = "@fames.org";
