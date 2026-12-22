@@ -10,13 +10,12 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --gold:#E9D9A5; --bg:#0a0a0a; }
+  :root { --gold:#E9D9A5; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:'Unbounded',sans-serif; color:#f2ecd9; background:#0a0a0a;
          background-image:radial-gradient(circle at 50% 0%, #1c1508 0%, #0a0a0a 60%); }
   .wrap { max-width:480px; margin:0 auto; padding:28px 20px 40px; }
-  .logo { width:150px; display:block; margin:0 auto 14px;
-          filter:drop-shadow(0 0 18px rgba(233,217,165,.25)); }
+  .logo { width:150px; display:block; margin:0 auto 14px; }
   h1 { text-align:center; font-weight:700; font-size:34px; letter-spacing:.08em;
        color:var(--gold); margin:0 0 6px; text-transform:uppercase; }
   .sub { text-align:center; color:#8f8871; font-size:12px;
@@ -37,6 +36,9 @@
   .qr-box { background:#fff; display:inline-block; padding:14px; border-radius:16px; margin:14px 0; }
   .code { font-size:20px; color:var(--gold); letter-spacing:.2em; }
   .hint { color:#8f8871; font-size:12px; }
+  .sent { color:#4ade80; font-size:13px; margin-top:10px; }
+  .staff { display:block; text-align:center; color:#5a5342; font-size:11px;
+           margin-top:30px; letter-spacing:.2em; text-transform:uppercase; }
 </style>
 </head>
 <body>
@@ -58,8 +60,11 @@
     <div class="sub">Ваш персональный код</div>
     <div class="code" id="code"></div>
     <div class="qr-box"><div id="qr"></div></div>
-    <div class="hint">Покажите этот QR-код на входе.<br>Сделайте скриншот — он сохранится в галерее.</div>
+    <div class="sent" id="sent"></div>
+    <div class="hint">Билет отправлен вам в чат с ботом.<br>Покажите его на входе.</div>
   </div>
+
+  <a class="staff" href="staff.html">Вход для сотрудников</a>
 </div>
 
 <script>
@@ -74,6 +79,7 @@
   };
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
+  const BOT_TOKEN = "ВСТАВЬТЕ_ТОКЕН_БОТА";
   const tg = window.Telegram.WebApp;
   tg.expand();
 
@@ -82,6 +88,36 @@
     let s = 'FAMES-';
     for (let i = 0; i < 6; i++) s += CHARS[Math.floor(Math.random() * CHARS.length)];
     return s;
+  }
+
+  function dataURLtoBlob(dataurl) {
+    const arr = dataurl.split(',');
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8 = new Uint8Array(n);
+    while (n--) u8[n] = bstr.charCodeAt(n);
+    return new Blob([u8], { type: mime });
+  }
+
+  async function sendTicketToChat(code, fio) {
+    const sentEl = document.getElementById('sent');
+    try {
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (!user || !user.id) return;
+      const canvas = document.querySelector('#qr canvas');
+      const img = document.querySelector('#qr img');
+      let dataurl = null;
+      if (canvas) dataurl = canvas.toDataURL('image/png');
+      else if (img) dataurl = img.src;
+      if (!dataurl) return;
+      const fd = new FormData();
+      fd.append('chat_id', user.id);
+      fd.append('caption', 'Билет FAMES\nКод: ' + code + '\nГость: ' + fio + '\nПокажите этот QR-код на входе.');
+      fd.append('photo', dataURLtoBlob(dataurl), 'ticket.png');
+      const r = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendPhoto', { method: 'POST', body: fd });
+      if (r.ok) sentEl.textContent = 'Билет отправлен в чат с ботом';
+    } catch (e) {}
   }
 
   async function register() {
@@ -103,19 +139,23 @@
 
     try {
       const code = newCode();
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
       await db.collection('guests').doc(code).set({
         fio: fio,
         dob: dobEl.value,
+        chatId: user ? user.id : null,
         createdAt: new Date().toISOString()
       });
       document.getElementById('form-card').style.display = 'none';
       document.getElementById('ticket').style.display = 'block';
       document.getElementById('code').textContent = code;
       const base = location.href.split('#')[0].replace('index.html', '');
+      const qrText = base + 'check.html?c=' + code;
       new QRCode(document.getElementById('qr'), {
-        text: base + 'check.html?c=' + code,
-        width: 220, height: 220, colorDark: '#111111', colorLight: '#ffffff'
+        text: qrText, width: 300, height: 300,
+        colorDark: '#111111', colorLight: '#ffffff'
       });
+      setTimeout(() => sendTicketToChat(code, fio), 500);
     } catch (e) {
       errEl.textContent = 'Ошибка соединения, попробуйте ещё раз';
     }
