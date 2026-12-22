@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FAMES · Организаторам</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
   :root { --gold:#E9D9A5; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:'Unbounded',sans-serif; color:#f2ecd9; background:#0a0a0a;
-         background-image:radial-gradient(circle at 50% 0%, #1c1508 0%, #0a0a0a 60%); }
+         background-image:radial-gradient(circle at 50% 0%, #1c1508 0%, #0a0a0a 62%); }
   .wrap { max-width:560px; margin:0 auto; padding:28px 20px 40px; }
   h1 { text-align:center; font-weight:700; font-size:28px; letter-spacing:.08em;
        color:var(--gold); margin:0 0 6px; text-transform:uppercase; }
@@ -64,25 +66,9 @@
 </div>
 
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",
-    authDomain: "fames-adac7.firebaseapp.com",
-    projectId: "fames-adac7",
-    storageBucket: "fames-adac7.firebasestorage.app",
-    messagingSenderId: "793340354767",
-    appId: "1:793340354767:web:0d9483bc36ac4eb5b8d7ba",
-    measurementId: "G-J3FGT3GVNL"
-  };
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
-
-  const LOGIN_HASH = "cb78632ff92476b26c952cddfd6a86fcb9a65bdd3a23d9cb7f4e3945b283a402";
-  const PASS_HASH  = "6546e0766b97147764ba877178f15820cb8818d56d459239b813bc2b8bad7c46";
-
-  async function sha256(text) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
+  const auth = firebase.auth();
 
   function fmtDate(iso) {
     if (!iso) return '';
@@ -119,28 +105,29 @@
   async function login() {
     const errEl = document.getElementById('err');
     errEl.textContent = '';
-    const l = await sha256(document.getElementById('login').value.trim());
-    const p = await sha256(document.getElementById('pass').value);
-    if (l === LOGIN_HASH && p === PASS_HASH) {
-      sessionStorage.setItem('famesAdmin', '1');
+    const l = document.getElementById('login').value.trim().toLowerCase();
+    const p = document.getElementById('pass').value;
+    try {
+      await auth.signInWithEmailAndPassword(l + ADMIN_SUFFIX, p);
       loadPanel();
-    } else {
-      errEl.textContent = 'Неверный логин или пароль';
+    } catch (e) {
+      if (e.code === 'auth/too-many-requests') {
+        errEl.textContent = 'Слишком много попыток. Подождите пару минут';
+      } else {
+        errEl.textContent = 'Неверный логин или пароль';
+      }
     }
   }
 
   function logout() {
-    sessionStorage.removeItem('famesAdmin');
+    auth.signOut();
     document.getElementById('panel').style.display = 'none';
     document.getElementById('login-card').style.display = 'block';
     document.getElementById('pass').value = '';
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('pass').addEventListener('keydown', e => {
-      if (e.key === 'Enter') login();
-    });
-    if (sessionStorage.getItem('famesAdmin') === '1') loadPanel();
+  auth.onAuthStateChanged(user => {
+    if (user && user.email) loadPanel();
   });
 </script>
 </body>
