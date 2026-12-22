@@ -9,30 +9,43 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px}
-.card{width:100%;max-width:440px}
-.logo{display:block;margin:0 auto 18px;width:120px;height:120px;object-fit:cover;border-radius:10px;box-shadow:0 0 40px rgba(233,201,106,.25)}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px;overflow-x:hidden}
+.starfield{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:
+radial-gradient(1.6px 1.6px at 40px 60px,rgba(233,201,106,.9),transparent),
+radial-gradient(1.2px 1.2px at 180px 40px,rgba(240,212,136,.7),transparent),
+radial-gradient(1.8px 1.8px at 300px 150px,rgba(255,255,255,.55),transparent),
+radial-gradient(1.2px 1.2px at 90px 210px,rgba(233,201,106,.8),transparent),
+radial-gradient(1.6px 1.6px at 240px 260px,rgba(240,212,136,.7),transparent),
+radial-gradient(1.2px 1.2px at 320px 90px,rgba(233,201,106,.6),transparent),
+radial-gradient(1.4px 1.4px at 50px 300px,rgba(255,255,255,.5),transparent),
+radial-gradient(1.2px 1.2px at 150px 130px,rgba(240,212,136,.6),transparent),
+radial-gradient(1.5px 1.5px at 280px 320px,rgba(233,201,106,.75),transparent),
+radial-gradient(1.1px 1.1px at 200px 190px,rgba(255,255,255,.45),transparent);
+background-repeat:repeat;background-size:360px 360px;opacity:.7;animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:.85}}
+.card{position:relative;z-index:1;width:100%;max-width:440px}
+.logo{display:block;margin:0 auto 18px;width:120px;height:120px;object-fit:cover;border-radius:14px;box-shadow:0 0 40px rgba(233,201,106,.25)}
 h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size:40px}
 .sub{text-align:center;color:#cbb27a;letter-spacing:6px;font-size:16px;font-weight:700;margin:8px 0 6px}
 .stars{text-align:center;color:#e9c96a;letter-spacing:8px;font-size:14px;margin-bottom:22px}
-.count{display:block;width:max-content;margin:0 auto 26px;padding:9px 22px;border:1px solid rgba(233,201,106,.4);border-radius:999px;color:#e9c96a;font-size:14px;letter-spacing:1px}
+.count{display:block;width:max-content;margin:0 auto 26px;padding:10px 26px;border:1px solid rgba(233,201,106,.4);border-radius:999px;color:#e9c96a;font-size:14px;letter-spacing:1px}
 .count.today{background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-weight:700;animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .sect{color:#cbb27a;letter-spacing:5px;font-size:12px;text-align:center;margin:0 0 14px}
-.box{background:rgba(255,255,255,.04);border:1px solid rgba(233,201,106,.25);border-radius:20px;padding:26px;margin-bottom:26px}
+.box{background:rgba(255,255,255,.04);border:1px solid rgba(233,201,106,.25);border-radius:24px;padding:26px;margin-bottom:26px}
 label{display:block;font-size:11px;letter-spacing:3px;color:#cbb27a;margin:16px 0 8px}
 label:first-child{margin-top:0}
-input{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.45);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
+input{width:100%;padding:13px;border-radius:18px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.45);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
 input:focus{outline:none;border-color:#e9c96a}
-button{width:100%;margin-top:22px;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
+button{width:100%;margin-top:22px;padding:15px;border:none;border-radius:22px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
 button:hover{filter:brightness(1.08)}
-.showbtn{text-decoration:none;display:block;text-align:center;margin-bottom:26px;padding:18px;border:none;border-radius:16px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:17px;font-weight:800;letter-spacing:3px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif;box-shadow:0 0 30px rgba(233,201,106,.3)}
+.showbtn{text-decoration:none;display:block;text-align:center;margin-bottom:26px;padding:19px;border-radius:26px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:17px;font-weight:800;letter-spacing:3px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif;box-shadow:0 0 30px rgba(233,201,106,.3)}
 .showbtn:hover{filter:brightness(1.08)}
 .err{color:#ff7b7b;text-align:center;margin-top:12px;font-size:14px;min-height:18px}
 .hidden{display:none}
 .code{font-size:30px;color:#e9c96a;letter-spacing:3px;text-align:center;margin:10px 0;font-weight:800}
 .ok{color:#8fdc9a;text-align:center;font-size:16px;margin-bottom:6px}
-.qr{display:block;margin:16px auto 8px;background:#fff;border-radius:10px;padding:10px}
+.qr{display:block;margin:16px auto 8px;background:#fff;border-radius:14px;padding:10px}
 .note{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
 .links{display:flex;gap:26px;justify-content:center;padding:6px 0 14px}
 .links a{color:#cbb27a;text-decoration:none;letter-spacing:3px;font-size:12px;border-bottom:1px solid rgba(233,201,106,.3);padding-bottom:2px}
@@ -41,6 +54,7 @@ button:hover{filter:brightness(1.08)}
 </style>
 </head>
 <body>
+<div class="starfield"></div>
 <div class="card">
   <img src="logo.jpg" alt="FAMES" class="logo" onerror="this.style.display='none'">
   <h1>FAMES</h1>
@@ -80,10 +94,10 @@ const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomai
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
 
-/* Счётчик до мероприятия 30.12.2026 22:00 */
+/* Счётчик до мероприятия 30.12.2026 23:00 */
 const EVENT_DAY=new Date(2026,11,30);
 (function(){
-  const target=new Date('2026-12-30T22:00:00+03:00').getTime();
+  const target=new Date('2026-12-30T23:00:00+03:00').getTime();
   function upd(){
     const el=document.getElementById('count');
     const now=new Date();
