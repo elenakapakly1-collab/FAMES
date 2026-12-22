@@ -6,22 +6,45 @@
 <title>FAMES · Регистрация</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --gold:#E9D9A5; }
+  :root { --gold:#E9D9A5; --gold2:#c9b26e; --ink:#171204; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:'Unbounded',sans-serif; color:#f2ecd9; background:#0a0a0a;
-         background-image:radial-gradient(circle at 50% 0%, #1c1508 0%, #0a0a0a 60%); }
-  .wrap { max-width:480px; margin:0 auto; padding:28px 20px 40px; }
-  .logo { width:150px; display:block; margin:0 auto 14px; }
-  h1 { text-align:center; font-weight:700; font-size:34px; letter-spacing:.08em;
-       color:var(--gold); margin:0 0 6px; text-transform:uppercase; }
+         background-image:radial-gradient(circle at 50% 0%, #1c1508 0%, #0a0a0a 62%); }
+  .stars { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .star { position:absolute; background:#f6ecd0; border-radius:50%;
+          animation:tw ease-in-out infinite; }
+  @keyframes tw { 0%,100% { opacity:.08; transform:scale(1); }
+                  50% { opacity:.75; transform:scale(1.6); } }
+  .wrap { max-width:480px; margin:0 auto; padding:32px 20px 44px; position:relative; z-index:1; }
+  .logo { width:170px; display:block; margin:0 auto 10px;
+          filter:drop-shadow(0 0 26px rgba(233,217,165,.28)); }
+  h1 { text-align:center; font-weight:700; font-size:40px; letter-spacing:.1em;
+       margin:0 0 6px; text-transform:uppercase;
+       background:linear-gradient(100deg,#c9b26e 20%,#fbf3d8 50%,#c9b26e 80%);
+       background-size:200% 100%; -webkit-background-clip:text; background-clip:text;
+       color:transparent; animation:shine 5s linear infinite; }
+  @keyframes shine { to { background-position:-200% 0; } }
   .sub { text-align:center; color:#8f8871; font-size:12px;
-         letter-spacing:.25em; text-transform:uppercase; }
+         letter-spacing:.3em; text-transform:uppercase; }
+  .orn { text-align:center; color:#4d4530; font-size:14px; margin:16px 0 0; letter-spacing:.6em; }
+  .chip { display:block; width:fit-content; margin:14px auto 0; padding:8px 18px;
+          border:1px solid #3a3220; border-radius:999px; color:var(--gold);
+          font-size:12px; letter-spacing:.12em; background:rgba(233,217,165,.05); }
+  .section-title { text-align:center; font-size:11px; color:#9c9174;
+                   letter-spacing:.3em; text-transform:uppercase; margin:26px 0 10px; }
   .card { border:1px solid #2c2517; border-radius:18px; padding:22px;
-          margin-top:22px; background:#111009; }
+          margin-top:6px; background:#111009; }
+  .event { display:flex; justify-content:space-between; align-items:center; gap:12px;
+           border:1px solid #2c2517; border-radius:16px; padding:16px; margin-top:10px;
+           background:linear-gradient(135deg,#12100a,#0d0c07); }
+  .event .d { color:var(--gold); font-size:13px; letter-spacing:.1em; white-space:nowrap; }
+  .event .n { font-size:15px; }
   label { display:block; font-size:11px; letter-spacing:.18em; text-transform:uppercase;
           color:#9c9174; margin:14px 0 6px; }
   input { width:100%; padding:14px; border-radius:12px; border:1px solid #3a3220;
@@ -31,22 +54,32 @@
          border-radius:14px; background:linear-gradient(180deg,#f0e2b0,#c9b26e);
          color:#171204; font-family:inherit; font-size:15px; font-weight:700;
          letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
+  .btn:active { transform:scale(.98); }
   .err { color:#ff6b6b; font-size:13px; margin-top:12px; min-height:18px; text-align:center; }
   #ticket { display:none; text-align:center; }
   .qr-box { background:#fff; display:inline-block; padding:14px; border-radius:16px; margin:14px 0; }
   .code { font-size:20px; color:var(--gold); letter-spacing:.2em; }
   .hint { color:#8f8871; font-size:12px; }
   .sent { color:#4ade80; font-size:13px; margin-top:10px; }
-  .staff { display:block; text-align:center; color:#5a5342; font-size:11px;
-           margin-top:30px; letter-spacing:.2em; text-transform:uppercase; }
+  .links { display:flex; justify-content:center; gap:28px; margin-top:36px; }
+  .links a { color:#5a5342; font-size:11px; letter-spacing:.18em;
+             text-transform:uppercase; text-decoration:none; }
 </style>
 </head>
 <body>
+<div class="stars" id="stars"></div>
 <div class="wrap">
   <img class="logo" src="logo.jpg" alt="FAMES">
   <h1>FAMES</h1>
-  <div class="sub">Мероприятия 18+ · Регистрация</div>
+  <div class="sub">Мероприятия 18+</div>
+  <div class="orn">✦ ✦ ✦</div>
+  <div class="chip" id="countdown"></div>
 
+  <div class="section-title">Афиша</div>
+  <div class="event"><div class="n">Ночная вечеринка</div><div class="d">ПТ · 22:00</div></div>
+  <div class="event"><div class="n">DJ-сет</div><div class="d">СБ · 22:00</div></div>
+
+  <div class="section-title">Регистрация</div>
   <div class="card" id="form-card">
     <label>ФИО</label>
     <input id="fio" placeholder="Иванов Иван Иванович">
@@ -64,31 +97,48 @@
     <div class="hint">Билет отправлен вам в чат с ботом.<br>Покажите его на входе.</div>
   </div>
 
-  <a class="staff" href="staff.html">Вход для сотрудников</a>
+  <div class="links">
+    <a href="staff.html">Сотрудникам</a>
+    <a href="organizers.html">Организаторам</a>
+  </div>
 </div>
-  <a class="staff" href="organizers.html">Организаторам</a>
 
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",
-    authDomain: "fames-adac7.firebaseapp.com",
-    projectId: "fames-adac7",
-    storageBucket: "fames-adac7.firebasestorage.app",
-    messagingSenderId: "793340354767",
-    appId: "1:793340354767:web:0d9483bc36ac4eb5b8d7ba",
-    measurementId: "G-J3FGT3GVNL"
-  };
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
-  const BOT_TOKEN = "ВСТАВЬТЕ_ТОКЕН_БОТА";
+  const auth = firebase.auth();
   const tg = window.Telegram.WebApp;
   tg.expand();
+
+  const st = document.getElementById('stars');
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 2 + 1;
+    s.style.cssText = 'width:' + sz + 'px;height:' + sz + 'px;' +
+      'left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 100) + '%;' +
+      'animation-duration:' + (2.5 + Math.random() * 3) + 's;' +
+      'animation-delay:' + (Math.random() * 3) + 's;';
+    st.appendChild(s);
+  }
+
+  const evDate = new Date('2026-12-30T22:00:00');
+  const days = Math.max(0, Math.ceil((evDate - Date.now()) / 86400000));
+  document.getElementById('countdown').textContent =
+    days === 0 ? 'Сегодня · 22:00' :
+    days === 1 ? 'Завтра · 22:00' :
+    'До праздника · ' + days + ' дн.';
 
   const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   function newCode() {
     let s = 'FAMES-';
     for (let i = 0; i < 6; i++) s += CHARS[Math.floor(Math.random() * CHARS.length)];
     return s;
+  }
+
+  async function ensureAuth() {
+    if (auth.currentUser) return;
+    await auth.signInAnonymously();
   }
 
   function dataURLtoBlob(dataurl) {
@@ -139,21 +189,28 @@
     if (age < 18) { errEl.textContent = 'Регистрация доступна только с 18 лет'; return; }
 
     try {
+      await ensureAuth();
       const code = newCode();
-      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      const tuser = tg.initDataUnsafe && tg.initDataUnsafe.user;
       await db.collection('guests').doc(code).set({
         fio: fio,
         dob: dobEl.value,
-        chatId: user ? user.id : null,
+        chatId: tuser ? tuser.id : null,
+        uid: auth.currentUser.uid,
+        createdAt: new Date().toISOString()
+      });
+      await db.collection('tickets').doc(code).set({
+        valid: true,
+        fio: fio,
         createdAt: new Date().toISOString()
       });
       document.getElementById('form-card').style.display = 'none';
       document.getElementById('ticket').style.display = 'block';
       document.getElementById('code').textContent = code;
       const base = location.href.split('#')[0].replace('index.html', '');
-      const qrText = base + 'check.html?c=' + code;
       new QRCode(document.getElementById('qr'), {
-        text: qrText, width: 300, height: 300,
+        text: base + 'check.html?c=' + code,
+        width: 300, height: 300,
         colorDark: '#111111', colorLight: '#ffffff'
       });
       setTimeout(() => sendTicketToChat(code, fio), 500);
