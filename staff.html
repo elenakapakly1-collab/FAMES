@@ -1,141 +1,124 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FAMES · Сканер для сотрудников</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="config.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAMES · Проверка билета</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-  :root { --gold:#E9D9A5; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:'Unbounded',sans-serif; color:#f2ecd9; background:#0a0a0a;
-         background-image:radial-gradient(circle at 50% 0%, #1c1508 0%, #0a0a0a 62%); }
-  .wrap { max-width:480px; margin:0 auto; padding:28px 20px 40px; }
-  h1 { text-align:center; font-weight:700; font-size:28px; letter-spacing:.08em;
-       color:var(--gold); margin:0 0 6px; text-transform:uppercase; }
-  .sub { text-align:center; color:#8f8871; font-size:12px;
-         letter-spacing:.25em; text-transform:uppercase; }
-  .card { border:1px solid #2c2517; border-radius:18px; padding:22px;
-          margin-top:22px; background:#111009; }
-  .btn { display:block; width:100%; padding:16px; margin-top:10px; border:0;
-         border-radius:14px; background:linear-gradient(180deg,#f0e2b0,#c9b26e);
-         color:#171204; font-family:inherit; font-size:15px; font-weight:700;
-         letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
-  .status-ok { color:#4ade80; font-size:18px; font-weight:700;
-               text-align:center; margin-top:16px; letter-spacing:.1em; }
-  .status-warn { color:#f59e0b; font-size:18px; font-weight:700;
-                 text-align:center; margin-top:16px; letter-spacing:.1em; }
-  .status-err { color:#ef4444; font-size:18px; font-weight:700;
-                text-align:center; margin-top:16px; letter-spacing:.1em; }
-  .fio { text-align:center; color:#f2ecd9; font-size:15px; margin-top:8px; }
-  input { width:100%; padding:14px; border-radius:12px; border:1px solid #3a3220;
-          background:#0c0b07; color:#f2ecd9; font-family:inherit; font-size:15px; }
-  .hint { color:#8f8871; font-size:12px; text-align:center; margin-top:12px; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px}
+.card{width:100%;max-width:440px}
+.logo{display:block;margin:0 auto 18px;width:120px;height:120px;object-fit:cover;border-radius:10px;box-shadow:0 0 40px rgba(233,201,106,.25)}
+h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size:38px}
+.sub{text-align:center;color:#cbb27a;letter-spacing:6px;font-size:13px;font-weight:500;margin:8px 0 30px}
+.box{background:rgba(255,255,255,.04);border:1px solid rgba(233,201,106,.25);border-radius:20px;padding:28px}
+label{display:block;font-size:11px;letter-spacing:3px;color:#cbb27a;margin:16px 0 8px}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.45);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
+input:focus{outline:none;border-color:#e9c96a}
+button{width:100%;margin-top:22px;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
+button:hover{filter:brightness(1.08)}
+.small{margin-top:16px;padding:9px 16px;font-size:12px;width:auto}
+.err{color:#ff7b7b;text-align:center;margin-top:12px;font-size:14px;min-height:18px}
+.hidden{display:none}
+#status{margin-top:22px;font-size:20px;font-weight:700;letter-spacing:1px;text-align:center;min-height:28px}
+.ok{color:#8fdc9a}.bad{color:#ff7b7b}
+.info{margin-top:10px;font-size:14px;color:#cbb27a;text-align:center}
+#markBtn{background:linear-gradient(135deg,#a8e2b0,#8fdc9a)}
+.note{font-size:12px;color:#cbb27a;text-align:center;margin-top:14px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="card">
+  <img src="logo.png" alt="FAMES" class="logo" onerror="this.style.display='none'">
   <h1>FAMES</h1>
-  <div class="sub">Сканер · Только для сотрудников</div>
+  <p class="sub">ПРОВЕРКА БИЛЕТА</p>
 
-  <div class="card">
-    <div id="reader" style="width:100%;"></div>
-    <button class="btn" id="start-btn" onclick="startScan()">Начать сканирование</button>
-    <div id="result" style="display:none;">
-      <div id="status"></div>
-      <div class="fio" id="fio-display"></div>
-    </div>
-    <div class="hint" id="scan-hint" style="display:none;">
-      Наведите камеру на QR-код гостя.
-      Если камера не запускается — откройте эту страницу в Safari или Chrome.
-    </div>
-    <div style="margin-top:18px;">
-      <input id="manual" placeholder="Или введите код: FAMES-XXXXXX">
-      <button class="btn" onclick="checkManual()">Проверить код вручную</button>
-    </div>
+  <div class="box" id="gate">
+    <label>ЛОГИН</label>
+    <input id="login" autocomplete="username">
+    <label>ПАРОЛЬ</label>
+    <input type="password" id="pwd" autocomplete="current-password">
+    <button onclick="login()">Войти</button>
+    <p class="err" id="gerr"></p>
+  </div>
+
+  <div class="box hidden" id="checker">
+    <label>КОД БИЛЕТА</label>
+    <input id="code" placeholder="FAMES-0000" style="text-align:center;letter-spacing:2px;font-size:18px">
+    <button onclick="checkTicket()">Проверить</button>
+    <p id="status"></p>
+    <p class="info" id="info"></p>
+    <button id="markBtn" class="hidden" onclick="markUsed()">Отметить использованным</button>
+    <button class="small" onclick="logout()">Выйти</button>
   </div>
 </div>
-
 <script>
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
-  const auth = firebase.auth();
-  auth.signInAnonymously().catch(() => {});
+const STAFF_LOGIN="fames";
+const STAFF_PASSWORD="30.12.2026";
+const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+let currentCode='';
 
-  let scanner = null;
-  let lastCode = '', lastTime = 0;
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function fmt(iso){if(!iso)return '—';try{return new Date(iso).toLocaleString('ru-RU')}catch(e){return iso}}
 
-  async function verify(c) {
-    const st = document.getElementById('status');
-    const fioEl = document.getElementById('fio-display');
-    st.textContent = '...';
-    fioEl.textContent = '';
-    document.getElementById('result').style.display = 'block';
-    try {
-      const ref = db.collection('tickets').doc(c);
-      const doc = await ref.get();
-      if (doc.exists && doc.data().valid) {
-        if (doc.data().used) {
-          st.textContent = 'БИЛЕТ УЖЕ ПРОШЁЛ';
-          st.className = 'status-warn';
-          fioEl.textContent = doc.data().fio || '';
-          if (navigator.vibrate) navigator.vibrate([100, 100, 100]);
-        } else {
-          st.textContent = 'БИЛЕТ ДЕЙСТВИТЕЛЕН';
-          st.className = 'status-ok';
-          fioEl.textContent = doc.data().fio || '';
-          await ref.update({ used: true, usedAt: new Date().toISOString() });
-          if (navigator.vibrate) navigator.vibrate(200);
-        }
-      } else {
-        st.textContent = 'БИЛЕТ НЕ НАЙДЕН';
-        st.className = 'status-err';
-        if (navigator.vibrate) navigator.vibrate([100, 100, 100]);
-      }
-    } catch (e) {
-      st.textContent = 'Ошибка сети';
-      st.className = 'status-err';
+function login(){
+  const l=document.getElementById('login').value.trim();
+  const p=document.getElementById('pwd').value;
+  if(l===STAFF_LOGIN&&p===STAFF_PASSWORD){
+    sessionStorage.setItem('fames_staff','1');
+    showChecker();
+  }else{
+    document.getElementById('gerr').textContent='Неверный логин или пароль';
+  }
+}
+function logout(){sessionStorage.removeItem('fames_staff');location.reload()}
+
+function showChecker(){
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('checker').classList.remove('hidden');
+}
+
+async function checkTicket(){
+  const code=(document.getElementById('code').value||'').trim().toUpperCase();
+  const st=document.getElementById('status'), info=document.getElementById('info'), mark=document.getElementById('markBtn');
+  st.className='';info.textContent='';mark.classList.add('hidden');
+  if(!code){st.textContent='Введите код';st.className='bad';return}
+  try{
+    const snap=await db.collection('guests').doc(code).get();
+    if(!snap.exists){currentCode='';st.textContent='Билет не найден';st.className='bad';return}
+    currentCode=code;
+    const d=snap.data();
+    if(d.used){
+      st.textContent='Уже использован';
+      st.className='bad';
+      info.textContent=esc(d.name)+' · отмечен: '+fmt(d.usedAt);
+    }else{
+      st.textContent='Билет действителен';
+      st.className='ok';
+      info.textContent='Гость: '+esc(d.name);
+      mark.classList.remove('hidden');
     }
-  }
+  }catch(e){st.textContent='Ошибка: '+(e.code||e.message);st.className='bad'}
+}
 
-  function extractCode(text) {
-    const m = text.match(/[?&]c=([A-Za-z0-9-]+)/);
-    return m ? m[1] : text.trim().toUpperCase();
-  }
+async function markUsed(){
+  if(!currentCode)return;
+  const st=document.getElementById('status');
+  try{
+    await db.collection('guests').doc(currentCode).update({used:true,usedAt:new Date().toISOString()});
+    checkTicket();
+  }catch(e){st.textContent='Ошибка: '+(e.code||e.message);st.className='bad'}
+}
 
-  function onScan(decodedText) {
-    const now = Date.now();
-    if (decodedText === lastCode && now - lastTime < 3000) return;
-    lastCode = decodedText;
-    lastTime = now;
-    verify(extractCode(decodedText));
-  }
-
-  async function startScan() {
-    document.getElementById('start-btn').style.display = 'none';
-    document.getElementById('scan-hint').style.display = 'block';
-    scanner = new Html5Qrcode('reader');
-    try {
-      await scanner.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 250, height: 250 } },
-        onScan
-      );
-    } catch (e) {
-      document.getElementById('scan-hint').textContent =
-        'Камера не запустилась: разрешите доступ к камере или откройте страницу в Safari/Chrome.';
-    }
-  }
-
-  function checkManual() {
-    const v = document.getElementById('manual').value.trim();
-    if (v) verify(extractCode(v));
-  }
+if(sessionStorage.getItem('fames_staff')==='1')showChecker();
+const p=new URLSearchParams(location.search).get('code');
+if(p){document.getElementById('code').value=p}
+document.getElementById('code').addEventListener('keydown',e=>{if(e.key==='Enter')checkTicket()});
 </script>
 </body>
 </html>
