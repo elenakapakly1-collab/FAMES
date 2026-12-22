@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAMES · Сканер для сотрудников</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#E9D9A5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Unbounded',sans-serif; color:#f2ecd9; background:#0a0a0a;
+         background-image:radial-gradient(circle at 50% 0%, #1c1508 0%, #0a0a0a 60%); }
+  .wrap { max-width:480px; margin:0 auto; padding:28px 20px 40px; }
+  h1 { text-align:center; font-weight:700; font-size:28px; letter-spacing:.08em;
+       color:var(--gold); margin:0 0 6px; text-transform:uppercase; }
+  .sub { text-align:center; color:#8f8871; font-size:12px;
+         letter-spacing:.25em; text-transform:uppercase; }
+  .card { border:1px solid #2c2517; border-radius:18px; padding:22px;
+          margin-top:22px; background:#111009; }
+  .btn { display:block; width:100%; padding:16px; margin-top:10px; border:0;
+         border-radius:14px; background:linear-gradient(180deg,#f0e2b0,#c9b26e);
+         color:#171204; font-family:inherit; font-size:15px; font-weight:700;
+         letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
+  .status-ok { color:#4ade80; font-size:18px; font-weight:700;
+               text-align:center; margin-top:16px; letter-spacing:.1em; }
+  .status-err { color:#ef4444; font-size:18px; font-weight:700;
+                text-align:center; margin-top:16px; letter-spacing:.1em; }
+  .fio { text-align:center; color:#f2ecd9; font-size:15px; margin-top:8px; }
+  input { width:100%; padding:14px; border-radius:12px; border:1px solid #3a3220;
+          background:#0c0b07; color:#f2ecd9; font-family:inherit; font-size:15px; }
+  .hint { color:#8f8871; font-size:12px; text-align:center; margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>FAMES</h1>
+  <div class="sub">Сканер · Только для сотрудников</div>
+
+  <div class="card">
+    <div id="reader" style="width:100%;"></div>
+    <button class="btn" id="start-btn" onclick="startScan()">Начать сканирование</button>
+    <div id="result" style="display:none;">
+      <div id="status"></div>
+      <div class="fio" id="fio-display"></div>
+    </div>
+    <div class="hint" id="scan-hint" style="display:none;">
+      Наведите камеру на QR-код гостя.
+      Если камера не запускается — откройте эту страницу в Safari или Chrome.
+    </div>
+    <div style="margin-top:18px;">
+      <input id="manual" placeholder="Или введите код: FAMES-XXXXXX">
+      <button class="btn" onclick="checkManual()">Проверить код вручную</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",
+    authDomain: "fames-adac7.firebaseapp.com",
+    projectId: "fames-adac7",
+    storageBucket: "fames-adac7.firebasestorage.app",
+    messagingSenderId: "793340354767",
+    appId: "1:793340354767:web:0d9483bc36ac4eb5b8d7ba",
+    measurementId: "G-J3FGT3GVNL"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  let scanner = null;
+  let lastCode = '', lastTime = 0;
+
+  async function verify(c) {
+    const st = document.getElementById('status');
+    const fioEl = document.getElementById('fio-display');
+    st.textContent = '...';
+    fioEl.textContent = '';
+    document.getElementById('result').style.display = 'block';
+    try {
+      const doc = await db.collection('guests').doc(c).get();
+      if (doc.exists) {
+        st.textContent = 'БИЛЕТ ДЕЙСТВИТЕЛЕН';
+        st.className = 'status-ok';
+        fioEl.textContent = doc.data().fio || '';
+        if (navigator.vibrate) navigator.vibrate(200);
+      } else {
+        st.textContent = 'БИЛЕТ НЕ НАЙДЕН';
+        st.className = 'status-err';
+        if (navigator.vibrate) navigator.vibrate([100, 100, 100]);
+      }
+    } catch (e) {
+      st.textContent = 'Ошибка сети';
+      st.className = 'status-err';
+    }
+  }
+
+  function extractCode(text) {
+    const m = text.match(/[?&]c=([A-Za-z0-9-]+)/);
+    return m ? m[1] : text.trim().toUpperCase();
+  }
+
+  function onScan(decodedText) {
+    const now = Date.now();
+    if (decodedText === lastCode && now - lastTime < 3000) return;
+    lastCode = decodedText;
+    lastTime = now;
+    verify(extractCode(decodedText));
+  }
+
+  async function startScan() {
+    document.getElementById('start-btn').style.display = 'none';
+    document.getElementById('scan-hint').style.display = 'block';
+    scanner = new Html5Qrcode('reader');
+    try {
+      await scanner.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        onScan
+      );
+    } catch (e) {
+      document.getElementById('scan-hint').textContent =
+        'Камера не запустилась: разрешите доступ к камере или откройте страницу в Safari/Chrome.';
+    }
+  }
+
+  function checkManual() {
+    const v = document.getElementById('manual').value.trim();
+    if (v) verify(extractCode(v));
+  }
+</script>
+</body>
+</html>
