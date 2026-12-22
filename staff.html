@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px}
@@ -18,16 +19,21 @@ h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size
 label{display:block;font-size:11px;letter-spacing:3px;color:#cbb27a;margin:16px 0 8px}
 input{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.45);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
 input:focus{outline:none;border-color:#e9c96a}
-button{width:100%;margin-top:22px;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
+button{width:100%;margin-top:16px;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
 button:hover{filter:brightness(1.08)}
-.small{margin-top:16px;padding:9px 16px;font-size:12px;width:auto}
+.small{margin-top:16px;padding:9px 16px;font-size:12px}
 .err{color:#ff7b7b;text-align:center;margin-top:12px;font-size:14px;min-height:18px}
 .hidden{display:none}
 #status{margin-top:22px;font-size:20px;font-weight:700;letter-spacing:1px;text-align:center;min-height:28px}
 .ok{color:#8fdc9a}.bad{color:#ff7b7b}
 .info{margin-top:10px;font-size:14px;color:#cbb27a;text-align:center}
 #markBtn{background:linear-gradient(135deg,#a8e2b0,#8fdc9a)}
-.note{font-size:12px;color:#cbb27a;text-align:center;margin-top:14px}
+.scanhint{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
+#videoWrap{margin-top:16px;border-radius:14px;overflow:hidden;border:1px solid rgba(233,201,106,.35);display:none}
+#video{width:100%;display:block}
+#stopBtn{background:rgba(233,201,106,.15);color:#f2e6c6;border:1px solid rgba(233,201,106,.4)}
+.divider{height:1px;background:rgba(233,201,106,.2);margin:20px 0}
+.orlbl{text-align:center;color:#cbb27a;font-size:11px;letter-spacing:3px;margin:-8px 0 16px}
 </style>
 </head>
 <body>
@@ -46,9 +52,16 @@ button:hover{filter:brightness(1.08)}
   </div>
 
   <div class="box hidden" id="checker">
-    <label>КОД БИЛЕТА</label>
+    <button id="scanBtn" onclick="startScan()">📷 Сканировать камерой</button>
+    <div id="videoWrap"><video id="video" playsinline muted></video></div>
+    <p class="scanhint hidden" id="scanHint">Наведите камеру на QR-код гостя</p>
+    <button id="stopBtn" class="hidden" onclick="stopScan()">Остановить камеру</button>
+
+    <div class="divider"></div>
+    <p class="orlbl">ИЛИ ВРУЧНУЮ</p>
     <input id="code" placeholder="FAMES-0000" style="text-align:center;letter-spacing:2px;font-size:18px">
     <button onclick="checkTicket()">Проверить</button>
+
     <p id="status"></p>
     <p class="info" id="info"></p>
     <button id="markBtn" class="hidden" onclick="markUsed()">Отметить использованным</button>
@@ -62,6 +75,7 @@ const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomai
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
 let currentCode='';
+let scanStream=null,scanRAF=null,lastCode='';
 
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fmt(iso){if(!iso)return '—';try{return new Date(iso).toLocaleString('ru-RU')}catch(e){return iso}}
@@ -76,13 +90,71 @@ function login(){
     document.getElementById('gerr').textContent='Неверный логин или пароль';
   }
 }
-function logout(){sessionStorage.removeItem('fames_staff');location.reload()}
-
+function logout(){
+  stopScan();
+  sessionStorage.removeItem('fames_staff');
+  location.reload();
+}
 function showChecker(){
   document.getElementById('gate').classList.add('hidden');
   document.getElementById('checker').classList.remove('hidden');
 }
 
+/* ---- Камера ---- */
+async function startScan(){
+  const st=document.getElementById('status'),info=document.getElementById('info');
+  try{
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const video=document.getElementById('video');
+    video.srcObject=scanStream;
+    await video.play();
+    document.getElementById('videoWrap').style.display='block';
+    document.getElementById('scanHint').classList.remove('hidden');
+    document.getElementById('stopBtn').classList.remove('hidden');
+    document.getElementById('scanBtn').classList.add('hidden');
+    lastCode='';
+    tick();
+  }catch(e){
+    st.textContent='Камера недоступна: разрешите доступ или проверьте код вручную';
+    st.className='bad';
+  }
+}
+function stopScan(){
+  if(scanRAF)cancelAnimationFrame(scanRAF);
+  scanRAF=null;
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
+  document.getElementById('videoWrap').style.display='none';
+  document.getElementById('scanHint').classList.add('hidden');
+  document.getElementById('stopBtn').classList.add('hidden');
+  document.getElementById('scanBtn').classList.remove('hidden');
+}
+function tick(){
+  const video=document.getElementById('video');
+  if(!scanStream)return;
+  if(video.readyState===video.HAVE_ENOUGH_DATA){
+    const canvas=document.createElement('canvas');
+    canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const qr=window.jsQR(img.data,canvas.width,canvas.height);
+    if(qr&&qr.data){
+      let data=qr.data.trim();
+      const m=data.match(/code=([A-Za-z0-9\-]+)/);
+      if(m)data=m[1];
+      data=data.toUpperCase();
+      if(data!==lastCode){
+        lastCode=data;
+        document.getElementById('code').value=data;
+        navigator.vibrate&&navigator.vibrate(120);
+        checkTicket();
+      }
+    }
+  }
+  scanRAF=requestAnimationFrame(tick);
+}
+
+/* ---- Проверка билета ---- */
 async function checkTicket(){
   const code=(document.getElementById('code').value||'').trim().toUpperCase();
   const st=document.getElementById('status'), info=document.getElementById('info'), mark=document.getElementById('markBtn');
