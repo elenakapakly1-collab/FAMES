@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  body { margin:0; font-family:-apple-system,'Segoe UI',sans-serif;
+         background:var(--tg-theme-bg-color,#14141f); color:#fff; }
+  .wrap { max-width:480px; margin:0 auto; padding:20px; }
+  h1 { font-size:24px; margin-bottom:6px; }
+  .event { border:1px solid #333; border-radius:14px; padding:14px; margin:12px 0; }
+  .date { color:#9a86ff; font-size:13px; }
+  .btn { display:block; width:100%; padding:14px; margin-top:16px;
+         border:0; border-radius:12px; background:#7c5cff; color:#fff; font-size:16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎉 Афиша клуба</h1>
+  <div class="event"><div class="date">ПЯТНИЦА · 22:00</div><b>Ночная вечеринка</b></div>
+  <div class="event"><div class="date">СУББОТА · 22:00</div><b>DJ-сет</b></div>
+  <button class="btn" onclick="tg.sendData(JSON.stringify({action:'register'}))">
+    Зарегистрироваться
+  </button>
+</div>
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.expand();
+</script>
+</body>
+</html>
