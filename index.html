@@ -1,223 +1,140 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FAMES · Регистрация</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-  :root { --gold:#E9D9A5; --gold2:#c9b26e; --ink:#171204; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:'Unbounded',sans-serif; color:#f2ecd9; background:#0a0a0a;
-         background-image:radial-gradient(circle at 50% 0%, #1c1508 0%, #0a0a0a 62%); }
-  .stars { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
-  .star { position:absolute; background:#f6ecd0; border-radius:50%;
-          animation:tw ease-in-out infinite; }
-  @keyframes tw { 0%,100% { opacity:.08; transform:scale(1); }
-                  50% { opacity:.75; transform:scale(1.6); } }
-  .wrap { max-width:480px; margin:0 auto; padding:32px 20px 44px; position:relative; z-index:1; }
-  .logo { width:170px; display:block; margin:0 auto 10px;
-          filter:drop-shadow(0 0 26px rgba(233,217,165,.28)); }
-  h1 { text-align:center; font-weight:700; font-size:40px; letter-spacing:.1em;
-       margin:0 0 6px; text-transform:uppercase;
-       background:linear-gradient(100deg,#c9b26e 20%,#fbf3d8 50%,#c9b26e 80%);
-       background-size:200% 100%; -webkit-background-clip:text; background-clip:text;
-       color:transparent; animation:shine 5s linear infinite; }
-  @keyframes shine { to { background-position:-200% 0; } }
-  .sub { text-align:center; color:#8f8871; font-size:12px;
-         letter-spacing:.3em; text-transform:uppercase; }
-  .orn { text-align:center; color:#4d4530; font-size:14px; margin:16px 0 0; letter-spacing:.6em; }
-  .chip { display:block; width:fit-content; margin:14px auto 0; padding:8px 18px;
-          border:1px solid #3a3220; border-radius:999px; color:var(--gold);
-          font-size:12px; letter-spacing:.12em; background:rgba(233,217,165,.05); }
-  .section-title { text-align:center; font-size:11px; color:#9c9174;
-                   letter-spacing:.3em; text-transform:uppercase; margin:26px 0 10px; }
-  .card { border:1px solid #2c2517; border-radius:18px; padding:22px;
-          margin-top:6px; background:#111009; }
-  .event { display:flex; justify-content:space-between; align-items:center; gap:12px;
-           border:1px solid #2c2517; border-radius:16px; padding:16px; margin-top:10px;
-           background:linear-gradient(135deg,#12100a,#0d0c07); }
-  .event .d { color:var(--gold); font-size:13px; letter-spacing:.1em; white-space:nowrap; }
-  .event .n { font-size:15px; }
-  label { display:block; font-size:11px; letter-spacing:.18em; text-transform:uppercase;
-          color:#9c9174; margin:14px 0 6px; }
-  input { width:100%; padding:14px; border-radius:12px; border:1px solid #3a3220;
-          background:#0c0b07; color:#f2ecd9; font-family:inherit; font-size:15px; }
-  input:focus { outline:none; border-color:var(--gold); }
-  .btn { display:block; width:100%; padding:16px; margin-top:20px; border:0;
-         border-radius:14px; background:linear-gradient(180deg,#f0e2b0,#c9b26e);
-         color:#171204; font-family:inherit; font-size:15px; font-weight:700;
-         letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
-  .btn:active { transform:scale(.98); }
-  .err { color:#ff6b6b; font-size:13px; margin-top:12px; min-height:18px; text-align:center; }
-  #ticket { display:none; text-align:center; }
-  .qr-box { background:#fff; display:inline-block; padding:14px; border-radius:16px; margin:14px 0; }
-  .code { font-size:20px; color:var(--gold); letter-spacing:.2em; }
-  .hint { color:#8f8871; font-size:12px; }
-  .sent { color:#4ade80; font-size:13px; margin-top:10px; }
-  .links { display:flex; justify-content:center; gap:28px; margin-top:36px; }
-  .links a { color:#5a5342; font-size:11px; letter-spacing:.18em;
-             text-transform:uppercase; text-decoration:none; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px}
+.card{width:100%;max-width:440px}
+.logo{display:block;margin:0 auto 18px;width:120px;height:120px;object-fit:cover;border-radius:10px;box-shadow:0 0 40px rgba(233,201,106,.25)}
+h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size:40px}
+.sub{text-align:center;color:#cbb27a;letter-spacing:6px;font-size:13px;font-weight:500;margin:8px 0 6px}
+.stars{text-align:center;color:#e9c96a;letter-spacing:8px;font-size:14px;margin-bottom:22px}
+.count{display:block;width:max-content;margin:0 auto 26px;padding:9px 22px;border:1px solid rgba(233,201,106,.4);border-radius:999px;color:#e9c96a;font-size:14px;letter-spacing:1px}
+.sect{color:#cbb27a;letter-spacing:5px;font-size:12px;text-align:center;margin:0 0 14px}
+.box{background:rgba(255,255,255,.04);border:1px solid rgba(233,201,106,.25);border-radius:20px;padding:26px;margin-bottom:26px}
+label{display:block;font-size:11px;letter-spacing:3px;color:#cbb27a;margin:16px 0 8px}
+label:first-child{margin-top:0}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.45);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
+input:focus{outline:none;border-color:#e9c96a}
+button{width:100%;margin-top:22px;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
+button:hover{filter:brightness(1.08)}
+.err{color:#ff7b7b;text-align:center;margin-top:12px;font-size:14px;min-height:18px}
+.hidden{display:none}
+.code{font-size:30px;color:#e9c96a;letter-spacing:3px;text-align:center;margin:10px 0;font-weight:800}
+.ok{color:#8fdc9a;text-align:center;font-size:16px;margin-bottom:6px}
+.qr{display:block;margin:16px auto 8px;background:#fff;border-radius:10px;padding:10px}
+.note{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
+.links{display:flex;gap:26px;justify-content:center;padding:6px 0 14px}
+.links a{color:#cbb27a;text-decoration:none;letter-spacing:3px;font-size:12px;border-bottom:1px solid rgba(233,201,106,.3);padding-bottom:2px}
 </style>
 </head>
 <body>
-<div class="stars" id="stars"></div>
-<div class="wrap">
-  <img class="logo" src="logo.jpg" alt="FAMES">
+<div class="card">
+  <img src="logo.jpg" alt="FAMES" class="logo" onerror="this.style.display='none'">
   <h1>FAMES</h1>
-  <div class="sub">Мероприятия 18+</div>
-  <div class="orn">✦ ✦ ✦</div>
-  <div class="chip" id="countdown"></div>
+  <p class="sub">МЕРОПРИЯТИЯ 18+</p>
+  <p class="stars">✦ ✦ ✦</p>
+  <span class="count" id="count">До праздника · …</span>
 
-  <div class="section-title">Афиша</div>
-  <div class="event"><div class="n">Ночная вечеринка</div><div class="d">ПТ · 22:00</div></div>
-  <div class="event"><div class="n">DJ-сет</div><div class="d">СБ · 22:00</div></div>
-
-  <div class="section-title">Регистрация</div>
-  <div class="card" id="form-card">
-    <label>ФИО</label>
-    <input id="fio" placeholder="Иванов Иван Иванович">
-    <label>Дата рождения</label>
-    <input id="dob" type="date">
-    <button class="btn" onclick="register()">Зарегистрироваться</button>
-    <div class="err" id="err"></div>
+  <p class="sect">АФИША</p>
+  <div class="box" style="padding:14px 18px">
+    <p style="display:flex;justify-content:space-between;padding:8px 0;font-size:15px"><b>Ночная вечеринка</b><span style="color:#cbb27a">ПТ · 22:00</span></p>
+    <p style="display:flex;justify-content:space-between;padding:8px 0;font-size:15px;border-top:1px solid rgba(233,201,106,.12)"><b>DJ-сет</b><span style="color:#cbb27a">СБ · 22:00</span></p>
   </div>
 
-  <div class="card" id="ticket">
-    <div class="sub">Ваш персональный код</div>
-    <div class="code" id="code"></div>
-    <div class="qr-box"><div id="qr"></div></div>
-    <div class="sent" id="sent"></div>
-    <div class="hint">Билет отправлен вам в чат с ботом.<br>Покажите его на входе.</div>
+  <p class="sect">РЕГИСТРАЦИЯ</p>
+  <div class="box" id="formBox">
+    <label>ФИО</label>
+    <input id="name" autocomplete="name">
+    <label>ДАТА РОЖДЕНИЯ</label>
+    <input id="birth" type="date">
+    <button onclick="register()">Зарегистрироваться</button>
+    <p class="err" id="err"></p>
+  </div>
+
+  <div class="box hidden" id="resBox">
+    <p class="ok">Вы успешно зарегистрированы!</p>
+    <p class="sect" style="margin:10px 0 0">ВАШ КОД БИЛЕТА</p>
+    <p class="code" id="code"></p>
+    <img id="qr" class="qr" width="220" height="220" alt="QR-код">
+    <p class="note">Сохраните этот QR-код или сделайте скриншот — покажите его на входе.</p>
+    <button onclick="location.reload()">Зарегистрировать ещё одного гостя</button>
   </div>
 
   <div class="links">
-    <a href="staff.html">Сотрудникам</a>
-    <a href="organizers.html">Организаторам</a>
+    <a href="staff.html">СОТРУДНИКАМ</a>
+    <a href="organizers.html">ОРГАНИЗАТОРАМ</a>
   </div>
 </div>
-
 <script>
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
-  const auth = firebase.auth();
-  const tg = window.Telegram.WebApp;
-  tg.expand();
+const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
 
-  const st = document.getElementById('stars');
-  for (let i = 0; i < 40; i++) {
-    const s = document.createElement('div');
-    s.className = 'star';
-    const sz = Math.random() * 2 + 1;
-    s.style.cssText = 'width:' + sz + 'px;height:' + sz + 'px;' +
-      'left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 100) + '%;' +
-      'animation-duration:' + (2.5 + Math.random() * 3) + 's;' +
-      'animation-delay:' + (Math.random() * 3) + 's;';
-    st.appendChild(s);
+/* Отсчёт до праздника 30.12.2026 22:00 */
+(function(){
+  const target=new Date('2026-12-30T22:00:00+03:00').getTime();
+  function upd(){
+    const diff=target-Date.now();
+    const el=document.getElementById('count');
+    if(diff<=0){el.textContent='Праздник начался!';return}
+    const d=Math.floor(diff/86400000);
+    const h=Math.floor(diff%86400000/3600000);
+    el.textContent='До праздника · '+d+' дн. '+h+' ч.';
   }
+  upd();setInterval(upd,60000);
+})();
 
-  const evDate = new Date('2026-12-30T22:00:00');
-  const days = Math.max(0, Math.ceil((evDate - Date.now()) / 86400000));
-  document.getElementById('countdown').textContent =
-    days === 0 ? 'Сегодня · 22:00' :
-    days === 1 ? 'Завтра · 22:00' :
-    'До праздника · ' + days + ' дн.';
-
-  const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  function newCode() {
-    let s = 'FAMES-';
-    for (let i = 0; i < 6; i++) s += CHARS[Math.floor(Math.random() * CHARS.length)];
-    return s;
-  }
-
-  async function ensureAuth() {
-    if (auth.currentUser) return;
-    await auth.signInAnonymously();
-  }
-
-  function dataURLtoBlob(dataurl) {
-    const arr = dataurl.split(',');
-    const mime = arr[0].match(/:(.*?);/)[1];
-    const bstr = atob(arr[1]);
-    let n = bstr.length;
-    const u8 = new Uint8Array(n);
-    while (n--) u8[n] = bstr.charCodeAt(n);
-    return new Blob([u8], { type: mime });
-  }
-
-  async function sendTicketToChat(code, fio) {
-    const sentEl = document.getElementById('sent');
-    try {
-      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (!user || !user.id) return;
-      const canvas = document.querySelector('#qr canvas');
-      const img = document.querySelector('#qr img');
-      let dataurl = null;
-      if (canvas) dataurl = canvas.toDataURL('image/png');
-      else if (img) dataurl = img.src;
-      if (!dataurl) return;
-      const fd = new FormData();
-      fd.append('chat_id', user.id);
-      fd.append('caption', 'Билет FAMES\nКод: ' + code + '\nГость: ' + fio + '\nПокажите этот QR-код на входе.');
-      fd.append('photo', dataURLtoBlob(dataurl), 'ticket.png');
-      const r = await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendPhoto', { method: 'POST', body: fd });
-      if (r.ok) sentEl.textContent = 'Билет отправлен в чат с ботом';
-    } catch (e) {}
-  }
-
-  async function register() {
-    const fioEl = document.getElementById('fio');
-    const dobEl = document.getElementById('dob');
-    const errEl = document.getElementById('err');
-    errEl.textContent = '';
-
-    const fio = fioEl.value.trim();
-    if (fio.length < 3) { errEl.textContent = 'Введите ФИО'; return; }
-    if (!dobEl.value)   { errEl.textContent = 'Укажите дату рождения'; return; }
-
-    const dob = new Date(dobEl.value);
-    const today = new Date();
-    let age = today.getFullYear() - dob.getFullYear();
-    const m = today.getMonth() - dob.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
-    if (age < 18) { errEl.textContent = 'Регистрация доступна только с 18 лет'; return; }
-
-    try {
-      await ensureAuth();
-      const code = newCode();
-      const tuser = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      await db.collection('guests').doc(code).set({
-        fio: fio,
-        dob: dobEl.value,
-        chatId: tuser ? tuser.id : null,
-        uid: auth.currentUser.uid,
-        createdAt: new Date().toISOString()
-      });
-      await db.collection('tickets').doc(code).set({
-        valid: true,
-        fio: fio,
-        createdAt: new Date().toISOString()
-      });
-      document.getElementById('form-card').style.display = 'none';
-      document.getElementById('ticket').style.display = 'block';
-      document.getElementById('code').textContent = code;
-      const base = location.href.split('#')[0].replace('index.html', '');
-      new QRCode(document.getElementById('qr'), {
-        text: base + 'check.html?c=' + code,
-        width: 300, height: 300,
-        colorDark: '#111111', colorLight: '#ffffff'
-      });
-      setTimeout(() => sendTicketToChat(code, fio), 500);
-    } catch (e) {
-      errEl.textContent = 'Ошибка соединения, попробуйте ещё раз';
+async function register(){
+  const name=document.getElementById('name').value.trim();
+  const birth=document.getElementById('birth').value;
+  const err=document.getElementById('err');
+  err.textContent='';
+  if(!name||!birth){err.textContent='Заполните оба поля';return}
+  const b=new Date(birth);
+  if(isNaN(b.getTime())){err.textContent='Проверьте дату рождения';return}
+  const now=new Date();
+  let age=now.getFullYear()-b.getFullYear();
+  const m=now.getMonth()-b.getMonth();
+  if(m<0||(m===0&&now.getDate()<b.getDate()))age--;
+  if(age<18){err.textContent='Регистрация только для гостей 18+';return}
+  const btn=document.querySelector('#formBox button');
+  btn.disabled=true;btn.textContent='Отправляем…';
+  let code='';
+  try{
+    for(let i=0;i<5;i++){
+      const c='FAMES-'+Math.floor(1000+Math.random()*9000);
+      const snap=await db.collection('guests').doc(c).get();
+      if(!snap.exists){code=c;break}
     }
+    if(!code)throw new Error('Не удалось создать код');
+    await db.collection('guests').doc(code).set({
+      name:name,
+      birth:birth,
+      createdAt:new Date().toISOString(),
+      used:false,
+      usedAt:null
+    });
+    document.getElementById('code').textContent=code;
+    const url=location.origin+location.pathname.replace(/[^\/]*$/,'')+'check.html?code='+encodeURIComponent(code);
+    document.getElementById('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(url);
+    document.getElementById('formBox').classList.add('hidden');
+    document.getElementById('resBox').classList.remove('hidden');
+    window.scrollTo(0,0);
+  }catch(e){
+    btn.disabled=false;btn.textContent='Зарегистрироваться';
+    const c=(e&&e.code)?e.code:'';
+    if(c==='permission-denied'){err.textContent='Ошибка: база закрыта правилами. Проверьте Rules в Firebase'}
+    else if(c==='unavailable'||c==='network-request-failed'){err.textContent='Ошибка сети: проверьте интернет и попробуйте ещё раз'}
+    else{err.textContent='Ошибка: '+(c||e.message)}
   }
+}
 </script>
 </body>
 </html>
