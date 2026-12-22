@@ -4,39 +4,45 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FAMES · Организаторам</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#1c150b,#0b0805 70%);color:#f2e6c6;font-family:Arial,sans-serif;padding:40px 16px}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;padding:40px 16px}
 .card{max-width:960px;margin:0 auto}
-h1{text-align:center;color:#e9c96a;letter-spacing:6px;font-size:34px}
-.sub{text-align:center;color:#cbb27a;letter-spacing:3px;font-size:13px;margin:6px 0 28px}
-.box{background:rgba(255,255,255,.04);border:1px solid rgba(233,201,106,.25);border-radius:14px;padding:24px}
+.logo{display:block;margin:0 auto 18px;width:120px;height:120px;object-fit:cover;border-radius:10px;box-shadow:0 0 40px rgba(233,201,106,.25)}
+h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size:42px}
+.sub{text-align:center;color:#cbb27a;letter-spacing:6px;font-size:13px;font-weight:500;margin:8px 0 30px}
+.box{background:rgba(255,255,255,.04);border:1px solid rgba(233,201,106,.25);border-radius:20px;padding:28px}
 .gate{max-width:420px;margin:0 auto}
-label{display:block;font-size:11px;letter-spacing:2px;color:#cbb27a;margin:14px 0 6px}
-input{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.4);color:#f2e6c6;font-size:16px}
-button{padding:12px 18px;border:none;border-radius:10px;background:#e9c96a;color:#241a08;font-size:14px;font-weight:bold;letter-spacing:1px;cursor:pointer}
-.big{width:100%;margin-top:20px;padding:14px;font-size:15px}
-.small{padding:8px 14px;font-size:12px}
+label{display:block;font-size:11px;letter-spacing:3px;color:#cbb27a;margin:16px 0 8px}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.45);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
+input:focus{outline:none;border-color:#e9c96a}
+button{padding:13px 20px;border:none;border-radius:12px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
+button:hover{filter:brightness(1.08)}
+.big{width:100%;margin-top:22px}
+.small{padding:9px 16px;font-size:12px}
 .err{color:#ff7b7b;text-align:center;margin-top:12px;font-size:14px;min-height:18px}
 .hidden{display:none}
-.counters{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0;justify-content:center}
-.cnt{flex:1;min-width:140px;background:rgba(255,255,255,.04);border:1px solid rgba(233,201,106,.25);border-radius:12px;padding:16px;text-align:center}
-.cnt .num{font-size:30px;color:#e9c96a;font-weight:bold}
-.cnt .lbl{font-size:11px;letter-spacing:2px;color:#cbb27a;margin-top:4px}
+.counters{display:flex;gap:14px;flex-wrap:wrap;margin:26px 0;justify-content:center}
+.cnt{flex:1;min-width:150px;background:rgba(255,255,255,.04);border:1px solid rgba(233,201,106,.25);border-radius:16px;padding:18px;text-align:center}
+.cnt .num{font-size:32px;color:#e9c96a;font-weight:800}
+.cnt .lbl{font-size:10px;letter-spacing:2px;color:#cbb27a;margin-top:6px}
 .tools{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
-.tablewrap{overflow-x:auto}
+.tablewrap{overflow-x:auto;padding:12px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{color:#cbb27a;font-size:11px;letter-spacing:2px;text-align:left;padding:10px 8px;border-bottom:1px solid rgba(233,201,106,.3)}
-td{padding:10px 8px;border-bottom:1px solid rgba(233,201,106,.12)}
-.del{background:none;color:#ff7b7b;border:1px solid rgba(255,123,123,.4);padding:6px 10px;font-size:12px}
+th{color:#cbb27a;font-size:10px;letter-spacing:2px;text-align:left;padding:10px 10px;border-bottom:1px solid rgba(233,201,106,.35)}
+td{padding:11px 10px;border-bottom:1px solid rgba(233,201,106,.12)}
+.del{background:none;color:#ff7b7b;border:1px solid rgba(255,123,123,.4);padding:6px 12px;font-size:12px}
+.del:hover{background:rgba(255,123,123,.12)}
 .st-on{color:#8fdc9a}.st-wait{color:#cbb27a}
-.code-cell{color:#e9c96a;font-weight:bold;letter-spacing:1px}
+.code-cell{color:#e9c96a;font-weight:700;letter-spacing:1px}
 </style>
 </head>
 <body>
 <div class="card">
+  <img src="logo.png" alt="FAMES" class="logo" onerror="this.style.display='none'">
   <h1>FAMES</h1>
   <p class="sub">ПАНЕЛЬ ОРГАНИЗАТОРА</p>
 
