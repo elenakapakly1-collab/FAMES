@@ -148,7 +148,7 @@
       if (e.code === 'auth/too-many-requests') {
         errEl.textContent = 'Слишком много попыток. Подождите пару минут';
       } else {
-        errEl.textContent = 'Неверный логин или пароль';
+        errEl.textContent = 'Ошибка: ' + e.code;
       }
     }
   }
