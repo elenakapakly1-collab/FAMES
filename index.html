@@ -11,8 +11,12 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px;overflow-x:hidden}
 #sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o)}
-@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+.star{position:absolute;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o)}
+@keyframes twinkle{0%,100%{opacity:var(--min);transform:scale(.6)}50%{opacity:var(--max);transform:scale(1.2)}}
+.sparkle{position:absolute;pointer-events:none;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o);opacity:var(--min)}
+.sparkle::before,.sparkle::after{content:'';position:absolute;left:50%;top:50%;background:#fff;transform:translate(-50%,-50%)}
+.sparkle::before{width:100%;height:2px;border-radius:2px}
+.sparkle::after{width:2px;height:100%;border-radius:2px}
 .card{position:relative;z-index:1;width:100%;max-width:440px}
 .logo{display:block;margin:0 auto 18px;width:120px;height:120px;object-fit:cover;border-radius:14px;box-shadow:0 0 40px rgba(233,201,106,.25)}
 h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size:40px}
@@ -80,23 +84,43 @@ button:hover{filter:brightness(1.08)}
   </div>
 </div>
 <script>
-/* Звёздное небо: 150 звёзд, каждая мерцает по-своему */
+/* Звёздное небо: 200 звёзд, все очень разные */
 (function(){
   const sky=document.getElementById('sky');
-  const colors=['255,255,255','233,201,106','240,212,136'];
-  for(let i=0;i<150;i++){
+  const colors=['255,255,255','255,255,255','233,201,106','240,212,136','200,220,255'];
+  for(let i=0;i<200;i++){
     const s=document.createElement('div');
+    const roll=Math.random();
+    let size,min,max;
+    if(roll<0.45){size=1+Math.random();min=0;max=.5+Math.random()*.3}
+    else if(roll<0.8){size=2+Math.random()*1.5;min=.1;max=.7+Math.random()*.3}
+    else{size=3.5+Math.random()*3;min=.2;max=1}
     s.className='star';
-    const size=Math.random()<0.75?(1+Math.random()*1.5):(2.5+Math.random()*1.5);
     s.style.width=size+'px';
     s.style.height=size+'px';
     s.style.left=Math.random()*100+'%';
     s.style.top=Math.random()*100+'%';
     const c=colors[Math.floor(Math.random()*colors.length)];
     s.style.background='rgb('+c+')';
-    s.style.boxShadow='0 0 '+(size*3)+'px rgba('+c+',.9)';
-    s.style.setProperty('--d',(2+Math.random()*5)+'s');
-    s.style.setProperty('--o',(-Math.random()*7)+'s');
+    s.style.boxShadow='0 0 '+(size*4)+'px rgba('+c+',.95), 0 0 '+(size*10)+'px rgba('+c+',.5)';
+    s.style.setProperty('--d',(1.2+Math.random()*5)+'s');
+    s.style.setProperty('--o',(-Math.random()*8)+'s');
+    s.style.setProperty('--min',min);
+    s.style.setProperty('--max',max);
+    sky.appendChild(s);
+  }
+  /* несколько особых «искристых» звёзд с крестиком лучей */
+  for(let i=0;i<14;i++){
+    const s=document.createElement('div');
+    const size=6+Math.random()*10;
+    s.className='sparkle';
+    s.style.width=size+'px';
+    s.style.height=size+'px';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.setProperty('--d',(1.5+Math.random()*4)+'s');
+    s.style.setProperty('--o',(-Math.random()*8)+'s');
+    s.style.setProperty('--min',0);
     sky.appendChild(s);
   }
 })();
