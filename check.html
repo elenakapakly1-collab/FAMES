@@ -6,12 +6,13 @@
 <title>FAMES · Проверка билета</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
   :root { --gold:#E9D9A5; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:'Unbounded',sans-serif; color:#f2ecd9; background:#0a0a0a;
-         background-image:radial-gradient(circle at 50% 0%, #1c1508 0%, #0a0a0a 60%); }
+         background-image:radial-gradient(circle at 50% 0%, #1c1508 0%, #0a0a0a 62%); }
   .wrap { max-width:480px; margin:0 auto; padding:28px 20px 40px; }
   .logo { width:150px; display:block; margin:0 auto 14px; }
   h1 { text-align:center; font-weight:700; font-size:34px; letter-spacing:.08em;
@@ -22,10 +23,11 @@
           margin-top:22px; background:#111009; }
   .code { text-align:center; font-size:20px; color:var(--gold);
           letter-spacing:.2em; margin:16px 0; }
+  .fio { text-align:center; color:#8f8871; font-size:13px; margin-bottom:4px; }
   .status-ok { color:#4ade80; font-size:18px; font-weight:700;
-               text-align:center; margin-top:16px; letter-spacing:.1em; }
+               text-align:center; margin-top:10px; letter-spacing:.1em; }
   .status-err { color:#ef4444; font-size:18px; font-weight:700;
-                text-align:center; margin-top:16px; letter-spacing:.1em; }
+                text-align:center; margin-top:10px; letter-spacing:.1em; }
   .loader { text-align:center; color:#8f8871; }
 </style>
 </head>
@@ -39,27 +41,20 @@
     <div class="loader" id="loader">Проверка билета...</div>
     <div id="result" style="display:none;">
       <div class="code" id="code-display"></div>
+      <div class="fio" id="fio-display"></div>
       <div id="status"></div>
     </div>
   </div>
 </div>
 
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",
-    authDomain: "fames-adac7.firebaseapp.com",
-    projectId: "fames-adac7",
-    storageBucket: "fames-adac7.firebasestorage.app",
-    messagingSenderId: "793340354767",
-    appId: "1:793340354767:web:0d9483bc36ac4eb5b8d7ba",
-    measurementId: "G-J3FGT3GVNL"
-  };
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
   const params = new URLSearchParams(window.location.search);
   const code = params.get('c');
   const codeEl = document.getElementById('code-display');
+  const fioEl = document.getElementById('fio-display');
   const statusEl = document.getElementById('status');
   const loaderEl = document.getElementById('loader');
   const resultEl = document.getElementById('result');
@@ -76,8 +71,9 @@
 
   async function checkTicket() {
     try {
-      const doc = await db.collection('guests').doc(code).get();
-      if (doc.exists) {
+      const doc = await db.collection('tickets').doc(code).get();
+      if (doc.exists && doc.data().valid) {
+        fioEl.textContent = doc.data().fio || '';
         statusEl.textContent = 'БИЛЕТ ПОДТВЕРЖДЁН';
         statusEl.className = 'status-ok';
       } else {
