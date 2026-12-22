@@ -13,9 +13,11 @@ body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#1c150b,#0b080
 h1{text-align:center;color:#e9c96a;letter-spacing:6px;font-size:34px}
 .sub{text-align:center;color:#cbb27a;letter-spacing:3px;font-size:13px;margin:6px 0 28px}
 .box{background:rgba(255,255,255,.04);border:1px solid rgba(233,201,106,.25);border-radius:14px;padding:24px}
-.gate{max-width:420px;margin:0 auto;text-align:center}
+.gate{max-width:420px;margin:0 auto}
+label{display:block;font-size:11px;letter-spacing:2px;color:#cbb27a;margin:14px 0 6px}
 input{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.4);color:#f2e6c6;font-size:16px}
 button{padding:12px 18px;border:none;border-radius:10px;background:#e9c96a;color:#241a08;font-size:14px;font-weight:bold;letter-spacing:1px;cursor:pointer}
+.big{width:100%;margin-top:20px;padding:14px;font-size:15px}
 .small{padding:8px 14px;font-size:12px}
 .err{color:#ff7b7b;text-align:center;margin-top:12px;font-size:14px;min-height:18px}
 .hidden{display:none}
@@ -30,6 +32,7 @@ th{color:#cbb27a;font-size:11px;letter-spacing:2px;text-align:left;padding:10px 
 td{padding:10px 8px;border-bottom:1px solid rgba(233,201,106,.12)}
 .del{background:none;color:#ff7b7b;border:1px solid rgba(255,123,123,.4);padding:6px 10px;font-size:12px}
 .st-on{color:#8fdc9a}.st-wait{color:#cbb27a}
+.code-cell{color:#e9c96a;font-weight:bold;letter-spacing:1px}
 </style>
 </head>
 <body>
@@ -38,9 +41,11 @@ td{padding:10px 8px;border-bottom:1px solid rgba(233,201,106,.12)}
   <p class="sub">ПАНЕЛЬ ОРГАНИЗАТОРА</p>
 
   <div class="box gate" id="gate">
-    <label style="display:block;font-size:11px;letter-spacing:2px;color:#cbb27a;margin-bottom:8px">ПАРОЛЬ ОРГАНИЗАТОРА</label>
-    <input type="password" id="pwd" placeholder="Введите пароль">
-    <button onclick="login()" style="width:100%;margin-top:16px">Войти</button>
+    <label>ЛОГИН</label>
+    <input id="login" autocomplete="username">
+    <label>ПАРОЛЬ</label>
+    <input type="password" id="pwd" autocomplete="current-password">
+    <button class="big" onclick="login()">Войти</button>
     <p class="err" id="gerr"></p>
   </div>
 
@@ -51,6 +56,7 @@ td{padding:10px 8px;border-bottom:1px solid rgba(233,201,106,.12)}
       <div class="cnt"><div class="num" id="cWait">0</div><div class="lbl">ОЖИДАЮТ ВХОДА</div></div>
     </div>
     <div class="tools">
+      <button class="small" onclick="refresh()">Обновить</button>
       <button class="small" onclick="logout()">Выйти</button>
     </div>
     <div class="box tablewrap">
@@ -62,45 +68,56 @@ td{padding:10px 8px;border-bottom:1px solid rgba(233,201,106,.12)}
   </div>
 </div>
 <script>
-const ADMIN_PASSWORD="FAMES2027";
+const ADMIN_LOGIN="famesnewyear2027";
+const ADMIN_PASSWORD="fames30.12.2026";
 const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
 
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function fmt(iso){if(!iso)return '—';try{return new Date(iso).toLocaleString('ru-RU')}catch(e){return iso}}
 
 function login(){
-  const v=document.getElementById('pwd').value;
-  if(v===ADMIN_PASSWORD){
+  const l=document.getElementById('login').value.trim();
+  const p=document.getElementById('pwd').value;
+  const gerr=document.getElementById('gerr');
+  if(l===ADMIN_LOGIN&&p===ADMIN_PASSWORD){
     sessionStorage.setItem('fames_admin','1');
     showPanel();
   }else{
-    document.getElementById('gerr').textContent='Неверный пароль';
+    gerr.textContent='Неверный логин или пароль';
   }
 }
 function logout(){sessionStorage.removeItem('fames_admin');location.reload()}
 
-function showPanel(){
-  document.getElementById('gate').classList.add('hidden');
-  document.getElementById('panel').classList.remove('hidden');
-  db.collection('guests').onSnapshot(snap=>{
-    const list=snap.docs.map(d=>d.data()).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
-    let on=0;list.forEach(g=>{if(g.used)on++});
-    document.getElementById('cTotal').textContent=list.length;
-    document.getElementById('cOn').textContent=on;
-    document.getElementById('cWait').textContent=list.length-on;
-    const tbody=document.getElementById('rows');
-    if(!list.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#cbb27a">Пока нет зарегистрированных гостей</td></tr>';return}
-    tbody.innerHTML=list.map(g=>
-      '<tr><td><b>'+esc(g.name?g.code||'':g.code)+'</b></td><td>'+esc(g.name)+'</td><td>'+esc(g.contact)+'</td><td>'+fmt(g.createdAt)+'</td><td class="'+(g.used?'st-on">Отмечен на входе':'st-wait">Ожидает входа')+'</td><td><button class="del" onclick="del(\''+esc(g.code)+'\',\''+esc(g.name).replace(/'/g,"\\'")+'\')">Удалить</button></td></tr>'
-    ).join('');
+function refresh(){
+  db.collection('guests').get().then(snap=>render(snap)).catch(e=>{
+    document.getElementById('rows').innerHTML='<tr><td colspan="6" style="text-align:center;color:#ff7b7b">Ошибка: '+esc(e.code||e.message)+'</td></tr>';
   });
 }
 
-async function del(code,name){
-  if(!confirm('Удалить гостя '+name+' ('+code+')?'))return;
-  try{await db.collection('guests').doc(code).delete()}
+function render(snap){
+  const list=snap.docs.map(d=>Object.assign({code:d.id},d.data())).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+  let on=0;list.forEach(g=>{if(g.used)on++});
+  document.getElementById('cTotal').textContent=list.length;
+  document.getElementById('cOn').textContent=on;
+  document.getElementById('cWait').textContent=list.length-on;
+  const tbody=document.getElementById('rows');
+  if(!list.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#cbb27a">Пока нет зарегистрированных гостей</td></tr>';return}
+  tbody.innerHTML=list.map(g=>
+    '<tr><td class="code-cell">'+esc(g.code)+'</td><td>'+esc(g.name)+'</td><td>'+esc(g.contact)+'</td><td>'+fmt(g.createdAt)+'</td><td class="'+(g.used?'st-on">Отмечен на входе':'st-wait">Ожидает входа')+'</td><td><button class="del" onclick="del(\''+esc(g.code)+'\')">Удалить</button></td></tr>'
+  ).join('');
+}
+
+function showPanel(){
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('panel').classList.remove('hidden');
+  refresh();
+}
+
+async function del(code){
+  if(!confirm('Удалить гостя '+code+'?'))return;
+  try{await db.collection('guests').doc(code).delete();refresh()}
   catch(e){alert('Ошибка: '+(e.code||e.message))}
 }
 
