@@ -108,10 +108,11 @@ async function checkTicket(){
 
 async function markUsed(){
   if(!currentCode)return;
+  const st=document.getElementById('status');
   try{
     await db.collection('guests').doc(currentCode).update({used:true,usedAt:new Date().toISOString()});
     checkTicket();
-  }catch(e){document.getElementById('status').textContent='Ошибка: '+(e.code||e.message);st.className='bad'}
+  }catch(e){st.textContent='Ошибка: '+(e.code||e.message);st.className='bad'}
 }
 
 if(sessionStorage.getItem('fames_staff')==='1')showChecker();
