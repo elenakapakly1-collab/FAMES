@@ -34,10 +34,15 @@
   .total { text-align:center; font-size:34px; font-weight:700; color:var(--gold); }
   .total-label { text-align:center; color:#8f8871; font-size:11px;
                  letter-spacing:.2em; text-transform:uppercase; margin-bottom:16px; }
-  .row { display:flex; justify-content:space-between; gap:10px;
-         border-bottom:1px solid #221d12; padding:10px 2px; font-size:14px; }
-  .row .n { color:#f2ecd9; }
-  .row .d { color:#9c9174; white-space:nowrap; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px;
+         border-bottom:1px solid #221d12; padding:12px 2px; font-size:14px; }
+  .row .left { min-width:0; }
+  .row .n { color:#f2ecd9; display:block; word-break:break-word; }
+  .row .t { color:#9c9174; font-size:11px; margin-top:4px; }
+  .row .d { color:#9c9174; white-space:nowrap; font-size:13px; }
+  .del { background:none; border:1px solid #3a2420; color:#ef4444; width:34px; height:34px;
+         border-radius:10px; cursor:pointer; font-size:16px; line-height:1; flex-shrink:0; }
+  .del:hover { background:rgba(239,68,68,.1); }
   .logout { display:block; text-align:center; color:#5a5342; font-size:11px;
             margin-top:30px; letter-spacing:.2em; text-transform:uppercase; }
   .empty { color:#8f8871; text-align:center; padding:16px 0; font-size:13px; }
@@ -76,6 +81,15 @@
     return d + '.' + m + '.' + y;
   }
 
+  function fmtDateTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const p = n => String(n).padStart(2, '0');
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() +
+           ' · ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
   async function loadPanel() {
     document.getElementById('login-card').style.display = 'none';
     document.getElementById('panel').style.display = 'block';
@@ -93,12 +107,32 @@
         const g = doc.data();
         const row = document.createElement('div');
         row.className = 'row';
-        row.innerHTML = '<span class="n">' + (i + 1) + '. ' + (g.fio || '') + '</span>' +
-                        '<span class="d">' + fmtDate(g.dob) + '</span>';
+        row.innerHTML =
+          '<div class="left"><span class="n">' + (i + 1) + '. ' + (g.fio || '') + '</span>' +
+          '<span class="t">Регистрация: ' + fmtDateTime(g.createdAt) + '</span></div>' +
+          '<div class="d">' + fmtDate(g.dob) + '</div>';
+        const del = document.createElement('button');
+        del.className = 'del';
+        del.textContent = '✕';
+        del.title = 'Удалить гостя';
+        del.onclick = () => removeGuest(doc.id, g.fio);
+        row.appendChild(del);
         listEl.appendChild(row);
       });
     } catch (e) {
       listEl.innerHTML = '<div class="empty">Ошибка загрузки данных</div>';
+    }
+  }
+
+  async function removeGuest(code, fio) {
+    const ok = confirm('Удалить гостя «' + (fio || code) + '»?\nЕго билет станет недействительным.');
+    if (!ok) return;
+    try {
+      await db.collection('guests').doc(code).delete();
+      await db.collection('tickets').doc(code).delete();
+      loadPanel();
+    } catch (e) {
+      alert('Не удалось удалить. Проверьте правила базы и попробуйте снова.');
     }
   }
 
