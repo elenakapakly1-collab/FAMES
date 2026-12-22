@@ -4,31 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FAMES · Проверка билета</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --gold:#E9D9A5; --bg:#0a0a0a; }
+  :root { --gold:#E9D9A5; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:'Unbounded',sans-serif; color:#f2ecd9; background:#0a0a0a;
          background-image:radial-gradient(circle at 50% 0%, #1c1508 0%, #0a0a0a 60%); }
   .wrap { max-width:480px; margin:0 auto; padding:28px 20px 40px; }
-  .logo { width:150px; display:block; margin:0 auto 14px;
-          filter:drop-shadow(0 0 18px rgba(233,217,165,.25)); }
+  .logo { width:150px; display:block; margin:0 auto 14px; }
   h1 { text-align:center; font-weight:700; font-size:34px; letter-spacing:.08em;
        color:var(--gold); margin:0 0 6px; text-transform:uppercase; }
   .sub { text-align:center; color:#8f8871; font-size:12px;
          letter-spacing:.25em; text-transform:uppercase; }
   .card { border:1px solid #2c2517; border-radius:18px; padding:22px;
           margin-top:22px; background:#111009; }
+  .code { text-align:center; font-size:20px; color:var(--gold);
+          letter-spacing:.2em; margin:16px 0; }
   .status-ok { color:#4ade80; font-size:18px; font-weight:700;
                text-align:center; margin-top:16px; letter-spacing:.1em; }
   .status-err { color:#ef4444; font-size:18px; font-weight:700;
                 text-align:center; margin-top:16px; letter-spacing:.1em; }
-  .code { text-align:center; font-size:20px; color:var(--gold);
-          letter-spacing:.2em; margin:16px 0; }
-  .hint { color:#8f8871; font-size:12px; text-align:center; }
+  .loader { text-align:center; color:#8f8871; }
 </style>
 </head>
 <body>
@@ -38,11 +36,10 @@
   <div class="sub">Проверка билета</div>
 
   <div class="card">
-    <div id="loader" style="text-align:center; color:#8f8871;">Проверка билета...</div>
+    <div class="loader" id="loader">Проверка билета...</div>
     <div id="result" style="display:none;">
       <div class="code" id="code-display"></div>
       <div id="status"></div>
-      <div class="hint">Статус обновляется в реальном времени.<br>Не обновляйте страницу.</div>
     </div>
   </div>
 </div>
@@ -59,9 +56,6 @@
   };
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
-  const tg = window.Telegram.WebApp;
-  tg.ready();
-  tg.expand();
 
   const params = new URLSearchParams(window.location.search);
   const code = params.get('c');
@@ -71,14 +65,14 @@
   const resultEl = document.getElementById('result');
 
   if (!code) {
-    statusEl.textContent = 'Ошибка: нет кода билета';
+    statusEl.textContent = 'Ошибка: ссылка не содержит код билета';
     statusEl.className = 'status-err';
     loaderEl.style.display = 'none';
     resultEl.style.display = 'block';
-    return;
+  } else {
+    codeEl.textContent = code;
+    checkTicket();
   }
-
-  codeEl.textContent = code;
 
   async function checkTicket() {
     try {
@@ -99,8 +93,6 @@
       resultEl.style.display = 'block';
     }
   }
-
-  checkTicket();
 </script>
 </body>
 </html>
