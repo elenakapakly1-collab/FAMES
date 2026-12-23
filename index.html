@@ -39,8 +39,11 @@ button:hover{filter:brightness(1.08)}
 .hidden{display:none}
 .code{font-size:30px;color:#e9c96a;letter-spacing:3px;text-align:center;margin:10px 0;font-weight:800}
 .ok{color:#8fdc9a;text-align:center;font-size:16px;margin-bottom:6px}
+.gname{text-align:center;font-size:16px;color:#f2e6c6;margin-bottom:4px}
+.until{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
 .qr{display:block;margin:16px auto 8px;background:#fff;border-radius:14px;padding:10px}
 .note{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
+.reset{display:block;text-align:center;color:#8a764d;font-size:11px;margin-top:10px;text-decoration:none}
 .links{display:flex;gap:26px;justify-content:center;padding:6px 0 14px}
 .links a{color:#cbb27a;text-decoration:none;letter-spacing:3px;font-size:12px;border-bottom:1px solid rgba(233,201,106,.3);padding-bottom:2px}
 .confetti{position:fixed;top:-20px;z-index:9999;pointer-events:none;width:10px;height:14px;opacity:.9;animation:fall linear forwards}
@@ -70,12 +73,15 @@ button:hover{filter:brightness(1.08)}
   </div>
 
   <div class="box hidden" id="resBox">
-    <p class="ok">Вы успешно зарегистрированы!</p>
-    <p class="sect" style="margin:10px 0 0">ВАШ КОД БИЛЕТА</p>
+    <p class="ok" id="okTitle">Вы успешно зарегистрированы!</p>
+    <p class="gname" id="guestName"></p>
+    <p class="sect" style="margin:10px 0 0">КОД БИЛЕТА</p>
     <p class="code" id="code"></p>
     <img id="qr" class="qr" width="220" height="220" alt="QR-код">
-    <p class="note">Сохраните этот QR-код или сделайте скриншот — покажите его на входе.</p>
-    <button onclick="location.reload()">Зарегистрировать ещё одного гостя</button>
+    <p class="note">Покажите этот QR-код на входе.</p>
+    <p class="until" id="until">Билет действует до 31 декабря, 05:00</p>
+    <button onclick="location.reload()">Готово</button>
+    <a class="reset" href="#" onclick="resetTicket()">Это не мой билет</a>
   </div>
 
   <div class="links">
@@ -109,7 +115,6 @@ button:hover{filter:brightness(1.08)}
     s.style.setProperty('--max',max);
     sky.appendChild(s);
   }
-  /* несколько особых «искристых» звёзд с крестиком лучей */
   for(let i=0;i<14;i++){
     const s=document.createElement('div');
     const size=6+Math.random()*10;
@@ -128,6 +133,39 @@ button:hover{filter:brightness(1.08)}
 const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
+
+/* Билет: один на устройство, живёт до 31.12.2026 05:00 */
+const EXPIRY=new Date('2026-12-31T05:00:00+03:00');
+const KEY='fames_ticket';
+
+function ticketUrl(code){
+  return location.origin+location.pathname.replace(/[^\/]*$/,'')+'check.html?code='+encodeURIComponent(code);
+}
+function showTicket(t,isNew){
+  document.getElementById('formBox').classList.add('hidden');
+  const box=document.getElementById('resBox');
+  box.classList.remove('hidden');
+  if(!isNew)document.getElementById('okTitle').textContent='Ваш билет готов!';
+  document.getElementById('guestName').textContent=t.name;
+  document.getElementById('code').textContent=t.code;
+  document.getElementById('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(ticketUrl(t.code));
+  window.scrollTo(0,0);
+}
+function resetTicket(){
+  if(confirm('Сбросить билет на этом устройстве? Вы сможете зарегистрироваться заново.')){
+    localStorage.removeItem(KEY);
+    location.reload();
+  }
+}
+(function(){
+  const raw=localStorage.getItem(KEY);
+  if(!raw)return;
+  try{
+    const t=JSON.parse(raw);
+    if(Date.now()>=EXPIRY.getTime()){localStorage.removeItem(KEY);return}
+    showTicket(t,false);
+  }catch(e){localStorage.removeItem(KEY)}
+})();
 
 /* Счётчик до мероприятия 30.12.2026 23:00 */
 const EVENT_DAY=new Date(2026,11,30);
@@ -200,12 +238,8 @@ async function register(){
       used:false,
       usedAt:null
     });
-    document.getElementById('code').textContent=code;
-    const url=location.origin+location.pathname.replace(/[^\/]*$/,'')+'check.html?code='+encodeURIComponent(code);
-    document.getElementById('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(url);
-    document.getElementById('formBox').classList.add('hidden');
-    document.getElementById('resBox').classList.remove('hidden');
-    window.scrollTo(0,0);
+    localStorage.setItem(KEY,JSON.stringify({code:code,name:name}));
+    showTicket({code:code,name:name},true);
   }catch(e){
     btn.disabled=false;btn.textContent='Зарегистрироваться';
     const c=(e&&e.code)?e.code:'';
