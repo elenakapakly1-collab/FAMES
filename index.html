@@ -19,7 +19,7 @@ body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#12
 .sparkle::after{width:2px;height:100%;border-radius:2px}
 .card{position:relative;z-index:1;width:100%;max-width:440px}
 .logo{display:block;margin:0 auto 18px;width:120px;height:120px;object-fit:cover;border-radius:14px;box-shadow:0 0 40px rgba(233,201,106,.25)}
-h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size:40px}
+h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size:40px;cursor:default;-webkit-tap-highlight-color:transparent}
 .sub{text-align:center;color:#cbb27a;letter-spacing:6px;font-size:16px;font-weight:700;margin:8px 0 6px}
 .stars{text-align:center;color:#e9c96a;letter-spacing:8px;font-size:14px;margin-bottom:22px}
 .count{display:block;width:max-content;max-width:100%;margin:0 auto 26px;padding:10px 26px;border:1px solid rgba(233,201,106,.4);border-radius:999px;color:#e9c96a;font-size:14px;letter-spacing:1px;font-variant-numeric:tabular-nums}
@@ -43,7 +43,8 @@ button:hover{filter:brightness(1.08)}
 .until{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
 .qr{display:block;margin:16px auto 8px;background:#fff;border-radius:14px;padding:10px}
 .note{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
-.reset{display:block;text-align:center;color:#8a764d;font-size:11px;margin-top:10px;text-decoration:none}
+/* Скрытая кнопка для организаторов — появляется только после пароля */
+.adminreset{display:block;text-align:center;color:#8a764d;font-size:11px;margin-top:10px;text-decoration:none}
 .links{display:flex;gap:26px;justify-content:center;padding:6px 0 14px}
 .links a{color:#cbb27a;text-decoration:none;letter-spacing:3px;font-size:12px;border-bottom:1px solid rgba(233,201,106,.3);padding-bottom:2px}
 .confetti{position:fixed;top:-20px;z-index:9999;pointer-events:none;width:10px;height:14px;opacity:.9;animation:fall linear forwards}
@@ -54,7 +55,7 @@ button:hover{filter:brightness(1.08)}
 <div id="sky"></div>
 <div class="card">
   <img src="logo.jpg" alt="FAMES" class="logo" onerror="this.style.display='none'">
-  <h1>FAMES</h1>
+  <h1 id="brand" title="">FAMES</h1>
   <p class="sub">18+</p>
   <p class="stars">✦ ✦ ✦</p>
   <span class="count" id="count">До мероприятия · …</span>
@@ -79,9 +80,9 @@ button:hover{filter:brightness(1.08)}
     <p class="code" id="code"></p>
     <img id="qr" class="qr" width="220" height="220" alt="QR-код">
     <p class="note">Покажите этот QR-код на входе.</p>
-    <p class="until" id="until">Билет действует до 31 декабря, 05:00</p>
+    <p class="until">Билет действует до 31 декабря, 05:00</p>
     <button onclick="location.reload()">Готово</button>
-    <a class="reset" href="#" onclick="resetTicket()">Это не мой билет</a>
+    <a class="adminreset hidden" href="#" id="adminReset" onclick="resetTicket()">Это не мой билет — сбросить</a>
   </div>
 
   <div class="links">
@@ -137,6 +138,7 @@ const db=firebase.firestore();
 /* Билет: один на устройство, живёт до 31.12.2026 05:00 */
 const EXPIRY=new Date('2026-12-31T05:00:00+03:00');
 const KEY='fames_ticket';
+const ADMIN_PASSWORD="fames30.12.2026";
 
 function ticketUrl(code){
   return location.origin+location.pathname.replace(/[^\/]*$/,'')+'check.html?code='+encodeURIComponent(code);
@@ -152,11 +154,38 @@ function showTicket(t,isNew){
   window.scrollTo(0,0);
 }
 function resetTicket(){
-  if(confirm('Сбросить билет на этом устройстве? Вы сможете зарегистрироваться заново.')){
+  if(confirm('ОРГАНИЗАТОРАМ: сбросить билет на этом устройстве? Гость сможет зарегистрироваться заново.')){
     localStorage.removeItem(KEY);
     location.reload();
   }
 }
+
+/* Потайная кнопка: 5 быстрых нажатий на FAMES + пароль организатора */
+(function(){
+  const brand=document.getElementById('brand');
+  let taps=0,timer=null;
+  brand.addEventListener('click',function(){
+    taps++;
+    clearTimeout(timer);
+    timer=setTimeout(function(){taps=0},1500);
+    if(taps>=5){
+      taps=0;
+      const p=prompt('Пароль организатора:');
+      if(p===ADMIN_PASSWORD){
+        const link=document.getElementById('adminReset');
+        if(link){
+          link.classList.remove('hidden');
+          link.scrollIntoView({behavior:'smooth',block:'center'});
+        }else{
+          resetTicket();
+        }
+      }else if(p!==null){
+        alert('Неверный пароль');
+      }
+    }
+  });
+})();
+
 (function(){
   const raw=localStorage.getItem(KEY);
   if(!raw)return;
