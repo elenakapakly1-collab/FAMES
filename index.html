@@ -43,8 +43,6 @@ button:hover{filter:brightness(1.08)}
 .until{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
 .qr{display:block;margin:16px auto 8px;background:#fff;border-radius:14px;padding:10px}
 .note{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
-/* Скрытая кнопка для организаторов — появляется только после пароля */
-.adminreset{display:block;text-align:center;color:#8a764d;font-size:11px;margin-top:10px;text-decoration:none}
 .links{display:flex;gap:26px;justify-content:center;padding:6px 0 14px}
 .links a{color:#cbb27a;text-decoration:none;letter-spacing:3px;font-size:12px;border-bottom:1px solid rgba(233,201,106,.3);padding-bottom:2px}
 .confetti{position:fixed;top:-20px;z-index:9999;pointer-events:none;width:10px;height:14px;opacity:.9;animation:fall linear forwards}
@@ -82,7 +80,6 @@ button:hover{filter:brightness(1.08)}
     <p class="note">Покажите этот QR-код на входе.</p>
     <p class="until">Билет действует до 31 декабря, 05:00</p>
     <button onclick="location.reload()">Готово</button>
-    <a class="adminreset hidden" href="#" id="adminReset" onclick="resetTicket()">Это не мой билет — сбросить</a>
   </div>
 
   <div class="links">
@@ -160,7 +157,7 @@ function resetTicket(){
   }
 }
 
-/* Потайная кнопка: 5 быстрых нажатий на FAMES + пароль организатора */
+/* Потайной сброс: 5 быстрых нажатий на FAMES + пароль организатора */
 (function(){
   const brand=document.getElementById('brand');
   let taps=0,timer=null;
@@ -172,13 +169,7 @@ function resetTicket(){
       taps=0;
       const p=prompt('Пароль организатора:');
       if(p===ADMIN_PASSWORD){
-        const link=document.getElementById('adminReset');
-        if(link){
-          link.classList.remove('hidden');
-          link.scrollIntoView({behavior:'smooth',block:'center'});
-        }else{
-          resetTicket();
-        }
+        resetTicket();
       }else if(p!==null){
         alert('Неверный пароль');
       }
