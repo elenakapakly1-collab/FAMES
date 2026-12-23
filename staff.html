@@ -10,12 +10,19 @@
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px}
-.card{width:100%;max-width:440px}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px;overflow-x:hidden}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o)}
+@keyframes twinkle{0%,100%{opacity:var(--min);transform:scale(.6)}50%{opacity:var(--max);transform:scale(1.2)}}
+.sparkle{position:absolute;pointer-events:none;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o);opacity:var(--min)}
+.sparkle::before,.sparkle::after{content:'';position:absolute;left:50%;top:50%;background:#fff;transform:translate(-50%,-50%)}
+.sparkle::before{width:100%;height:2px;border-radius:2px}
+.sparkle::after{width:2px;height:100%;border-radius:2px}
+.card{position:relative;z-index:1;width:100%;max-width:440px}
 .logo{display:block;margin:0 auto 18px;width:120px;height:120px;object-fit:cover;border-radius:10px;box-shadow:0 0 40px rgba(233,201,106,.25)}
 h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size:38px}
 .sub{text-align:center;color:#cbb27a;letter-spacing:6px;font-size:13px;font-weight:500;margin:8px 0 30px}
-.box{background:rgba(255,255,255,.04);border:1px solid rgba(233,201,106,.25);border-radius:20px;padding:28px}
+.box{background:rgba(20,14,7,.6);border:1px solid rgba(233,201,106,.25);border-radius:20px;padding:28px;backdrop-filter:blur(4px)}
 label{display:block;font-size:11px;letter-spacing:3px;color:#cbb27a;margin:16px 0 8px}
 input{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.45);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
 input:focus{outline:none;border-color:#e9c96a}
@@ -37,6 +44,7 @@ button:hover{filter:brightness(1.08)}
 </style>
 </head>
 <body>
+<div id="sky"></div>
 <div class="card">
   <img src="logo.png" alt="FAMES" class="logo" onerror="this.style.display='none'">
   <h1>FAMES</h1>
@@ -69,6 +77,46 @@ button:hover{filter:brightness(1.08)}
   </div>
 </div>
 <script>
+/* Звёздное небо — притушенная версия: 150 звёзд + 8 искристых */
+(function(){
+  const sky=document.getElementById('sky');
+  const colors=['255,255,255','255,255,255','233,201,106','240,212,136','200,220,255'];
+  for(let i=0;i<150;i++){
+    const s=document.createElement('div');
+    const roll=Math.random();
+    let size,min,max;
+    if(roll<0.5){size=1+Math.random();min=0;max=.25+Math.random()*.2}
+    else if(roll<0.85){size=2+Math.random()*1.5;min=.05;max=.4+Math.random()*.2}
+    else{size=3+Math.random()*2.5;min=.1;max=.55}
+    s.className='star';
+    s.style.width=size+'px';
+    s.style.height=size+'px';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    const c=colors[Math.floor(Math.random()*colors.length)];
+    s.style.background='rgb('+c+')';
+    s.style.boxShadow='0 0 '+(size*2.5)+'px rgba('+c+',.6), 0 0 '+(size*6)+'px rgba('+c+',.3)';
+    s.style.setProperty('--d',(1.5+Math.random()*5)+'s');
+    s.style.setProperty('--o',(-Math.random()*8)+'s');
+    s.style.setProperty('--min',min);
+    s.style.setProperty('--max',max);
+    sky.appendChild(s);
+  }
+  for(let i=0;i<8;i++){
+    const s=document.createElement('div');
+    const size=5+Math.random()*7;
+    s.className='sparkle';
+    s.style.width=size+'px';
+    s.style.height=size+'px';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.setProperty('--d',(2+Math.random()*4)+'s');
+    s.style.setProperty('--o',(-Math.random()*8)+'s');
+    s.style.setProperty('--min',0);
+    sky.appendChild(s);
+  }
+})();
+
 const STAFF_LOGIN="fames";
 const STAFF_PASSWORD="30.12.2026";
 const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
