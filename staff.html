@@ -31,14 +31,23 @@ button:hover{filter:brightness(1.08)}
 .small{margin-top:16px;padding:9px 16px;font-size:12px}
 .err{color:#ff7b7b;text-align:center;margin-top:12px;font-size:14px;min-height:18px}
 .hidden{display:none}
-#status{margin-top:22px;font-size:20px;font-weight:700;letter-spacing:1px;text-align:center;min-height:28px}
-.ok{color:#8fdc9a}.bad{color:#ff7b7b}
-.info{margin-top:10px;font-size:14px;color:#cbb27a;text-align:center}
-#markBtn{background:linear-gradient(135deg,#a8e2b0,#8fdc9a)}
-.scanhint{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
+/* Карточка результата — большая, поверх всего */
+#verdict{margin-bottom:18px;border-radius:20px;padding:22px 18px;text-align:center;border:2px solid transparent;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.v-big{font-size:26px;font-weight:800;letter-spacing:2px;line-height:1.2}
+.v-sub{margin-top:8px;font-size:15px;color:#f2e6c6;font-weight:700}
+.v-info{margin-top:4px;font-size:12px;color:#cbb27a}
+#verdict.pass{background:rgba(47,102,64,.45);border-color:#8fdc9a}
+#verdict.pass .v-big{color:#8fdc9a;text-shadow:0 0 24px rgba(143,220,154,.6)}
+#verdict.deny{background:rgba(112,30,30,.45);border-color:#ff7b7b}
+#verdict.deny .v-big{color:#ff7b7b;text-shadow:0 0 24px rgba(255,123,123,.5)}
+#verdict.warn{background:rgba(90,74,20,.45);border-color:#e9c96a}
+#verdict.warn .v-big{color:#e9c96a}
+#markBtn{background:linear-gradient(135deg,#a8e2b0,#8fdc9a);margin-top:14px}
 #videoWrap{margin-top:16px;border-radius:14px;overflow:hidden;border:1px solid rgba(233,201,106,.35);display:none}
 #video{width:100%;display:block}
 #stopBtn{background:rgba(233,201,106,.15);color:#f2e6c6;border:1px solid rgba(233,201,106,.4)}
+.scanhint{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
 .divider{height:1px;background:rgba(233,201,106,.2);margin:20px 0}
 .orlbl{text-align:center;color:#cbb27a;font-size:11px;letter-spacing:3px;margin:-8px 0 16px}
 </style>
@@ -60,19 +69,18 @@ button:hover{filter:brightness(1.08)}
   </div>
 
   <div class="box hidden" id="checker">
+    <div id="verdict" class="hidden"></div>
+
     <button id="scanBtn" onclick="startScan()">📷 Сканировать камерой</button>
     <div id="videoWrap"><video id="video" playsinline muted></video></div>
-    <p class="scanhint hidden" id="scanHint">Наведите камеру на QR-код гостя</p>
-    <button id="stopBtn" class="hidden" onclick="stopScan()">Остановить камеру</button>
+    <p class="scanhint hidden" id="scanHint">Наведите камеру на QR-код гостя — вердикт появится над камерой</p>
+    <button id="stopBtn" class="hidden" onclick="stopAndCheck()">Проверить билет</button>
 
     <div class="divider"></div>
     <p class="orlbl">ИЛИ ВРУЧНУЮ</p>
     <input id="code" placeholder="FAMES-0000" style="text-align:center;letter-spacing:2px;font-size:18px">
-    <button onclick="checkTicket()">Проверить</button>
+    <button onclick="stopAndCheck()">Проверить билет</button>
 
-    <p id="status"></p>
-    <p class="info" id="info"></p>
-    <button id="markBtn" class="hidden" onclick="markUsed()">✓ Засчитать вход</button>
     <button class="small" onclick="logout()">Выйти</button>
   </div>
 </div>
@@ -148,9 +156,17 @@ function showChecker(){
   document.getElementById('checker').classList.remove('hidden');
 }
 
+/* Большая карточка вердикта */
+function verdict(cls,big,sub,info,withBtn){
+  const v=document.getElementById('verdict');
+  v.className=cls;
+  v.innerHTML='<div class="v-big">'+big+'</div>'+(sub?'<div class="v-sub">'+sub+'</div>':'')+(info?'<div class="v-info">'+info+'</div>':'')+(withBtn?'<button id="markBtn" onclick="markUsed()">✓ Засчитать вход</button>':'');
+  v.classList.remove('hidden');
+  v.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
 /* ---- Камера ---- */
 async function startScan(){
-  const st=document.getElementById('status');
   try{
     scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
     const video=document.getElementById('video');
@@ -163,8 +179,7 @@ async function startScan(){
     lastCode='';
     tick();
   }catch(e){
-    st.textContent='Камера недоступна: разрешите доступ или проверьте код вручную';
-    st.className='bad';
+    verdict('deny','КАМЕРА НЕДОСТУПНА','','Разрешите доступ к камере или проверьте код вручную',false);
   }
 }
 function stopScan(){
@@ -175,6 +190,10 @@ function stopScan(){
   document.getElementById('scanHint').classList.add('hidden');
   document.getElementById('stopBtn').classList.add('hidden');
   document.getElementById('scanBtn').classList.remove('hidden');
+}
+function stopAndCheck(){
+  stopScan();
+  checkTicket();
 }
 function tick(){
   const video=document.getElementById('video');
@@ -205,52 +224,39 @@ function tick(){
 /* ---- Проверка билета ---- */
 async function checkTicket(){
   const code=(document.getElementById('code').value||'').trim().toUpperCase();
-  const st=document.getElementById('status'), info=document.getElementById('info'), mark=document.getElementById('markBtn');
-  st.className='';info.textContent='';mark.classList.add('hidden');
-  if(!code){st.textContent='Введите код';st.className='bad';return}
+  if(!code){verdict('warn','ВВЕДИТЕ КОД','','',false);return}
   try{
     const snap=await db.collection('guests').doc(code).get();
-    if(!snap.exists){currentCode='';st.textContent='Билет не найден';st.className='bad';return}
+    if(!snap.exists){
+      currentCode='';
+      verdict('deny','БИЛЕТ НЕ НАЙДЕН',esc(code),'Сверьте код: возможно, опечатка при вводе',false);
+      return;
+    }
     currentCode=code;
     const d=snap.data();
     if(d.used){
-      /* Повторный вход: билет уже погашен */
-      st.textContent='Билет уже использован';
-      st.className='bad';
-      info.textContent=esc(d.name)+' · вошёл в '+fmt(d.usedAt)+'. Повторный вход не засчитывается.';
+      verdict('deny','БИЛЕТ УЖЕ ИСПОЛЬЗОВАН',esc(d.name),'вошёл в '+fmt(d.usedAt)+' · повторный вход не засчитывается',false);
     }else{
-      /* Первый вход: охрана подтверждает кнопкой */
-      st.textContent='Билет действителен';
-      st.className='ok';
-      info.textContent='Гость: '+esc(d.name)+'. Нажмите «Засчитать вход», когда он проходит.';
-      mark.classList.remove('hidden');
+      verdict('pass','ДОСТУП РАЗРЕШЁН','Гость: '+esc(d.name),'Светите фонариком наверх и пропустите — затем нажмите кнопку ниже',true);
     }
-  }catch(e){st.textContent='Ошибка: '+(e.code||e.message);st.className='bad'}
+  }catch(e){verdict('deny','ОШИБКА','',''+(e.code||e.message),false)}
 }
 
 async function markUsed(){
   if(!currentCode)return;
-  const st=document.getElementById('status');
   const btn=document.getElementById('markBtn');
-  btn.disabled=true;
+  if(btn){btn.disabled=true;btn.textContent='Отмечаем…'}
   try{
     await db.collection('guests').doc(currentCode).update({used:true,usedAt:new Date().toISOString()});
-    st.textContent='Гость засчитан как вошедший ✓';
-    st.className='ok';
-    info.textContent=currentCode+' · время входа отмечено автоматически';
-    btn.disabled=false;
-    btn.classList.add('hidden');
-  }catch(e){
-    btn.disabled=false;
-    st.textContent='Ошибка: '+(e.code||e.message);
-    st.className='bad';
-  }
+    const d=await db.collection('guests').doc(currentCode).get();
+    verdict('pass','ГОСТЬ ВПУЩЕН ✓',esc(d.data().name),'вход отмечен в '+fmt(d.data().usedAt),false);
+  }catch(e){verdict('deny','ОШИБКА','',''+(e.code||e.message),false)}
 }
 
 if(sessionStorage.getItem('fames_staff')==='1')showChecker();
 const p=new URLSearchParams(location.search).get('code');
 if(p){document.getElementById('code').value=p}
-document.getElementById('code').addEventListener('keydown',e=>{if(e.key==='Enter')checkTicket()});
+document.getElementById('code').addEventListener('keydown',e=>{if(e.key==='Enter')stopAndCheck()});
 </script>
 </body>
 </html>
