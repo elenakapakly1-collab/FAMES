@@ -38,9 +38,10 @@ button:hover{filter:brightness(1.08)}
 .cnt .lbl{font-size:10px;letter-spacing:2px;color:#cbb27a;margin-top:6px}
 .tools{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:20px}
 .upd{font-size:11px;color:#8a764d;letter-spacing:1px}
-.search{position:relative;margin-bottom:14px}
+.search{position:relative;margin-bottom:10px}
 .search input{padding-left:40px;letter-spacing:1px}
 .search .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#8a764d;font-size:16px;pointer-events:none}
+.found{font-size:12px;color:#8a764d;text-align:center;margin-bottom:10px;min-height:16px}
 .filters{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
 .chip{padding:8px 18px;border-radius:999px;border:1px solid rgba(233,201,106,.35);background:transparent;color:#cbb27a;font-size:12px;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
 .chip.on{background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;border-color:transparent;font-weight:700}
@@ -59,7 +60,6 @@ td{padding:11px 10px;border-bottom:1px solid rgba(233,201,106,.12)}
 .del:hover{background:rgba(255,123,123,.12)}
 .st-on{color:#8fdc9a}.st-wait{color:#cbb27a}
 .code-cell{color:#e9c96a;font-weight:700;letter-spacing:1px}
-.found{font-size:12px;color:#8a764d;text-align:center;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -107,6 +107,8 @@ td{padding:11px 10px;border-bottom:1px solid rgba(233,201,106,.12)}
       <button class="chip" onclick="setFilter(this,'wait')">ОЖИДАЮТ</button>
       <button class="chip" onclick="setFilter(this,'used')">ОТМЕЧЕНЫ</button>
     </div>
+
+    <p class="found" id="found"></p>
 
     <div class="box tablewrap">
       <table>
@@ -228,7 +230,9 @@ function renderRows(){
   const q=searchQ.trim().toLowerCase();
   if(q)list=list.filter(g=>String(g.name||'').toLowerCase().indexOf(q)>=0||String(g.code||'').toLowerCase().indexOf(q)>=0);
   const tbody=document.getElementById('rows');
-  document.getElementById('found').innerHTML='';
+  const foundEl=document.getElementById('found');
+  const narrowed=(statusFilter!=='all'||q);
+  foundEl.textContent=narrowed?('Найдено: '+list.length+' из '+allGuests.length):'';
   if(!list.length){
     tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#cbb27a">'+(allGuests.length?'Ничего не найдено':'Пока нет зарегистрированных гостей')+'</td></tr>';
     return;
