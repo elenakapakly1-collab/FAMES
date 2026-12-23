@@ -3,65 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FAMES · New Year Show 2027</title>
+<title>FAMES · Новогоднее шоу</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px}
-.card{width:100%;max-width:440px}
-.back{display:block;text-align:center;color:#cbb27a;text-decoration:none;letter-spacing:3px;font-size:12px;margin-bottom:22px;border-bottom:1px solid rgba(233,201,106,.3);width:max-content;margin-left:auto;margin-right:auto;padding-bottom:2px}
-h1{text-align:center;color:#e9c96a;letter-spacing:8px;font-weight:800;font-size:26px;margin-bottom:6px}
-.sub{text-align:center;color:#cbb27a;letter-spacing:4px;font-size:12px;margin-bottom:24px}
-.poster{width:100%;border-radius:16px;border:1px solid rgba(233,201,106,.35);box-shadow:0 0 40px rgba(233,201,106,.2);display:block}
-.poster-wrap{margin-bottom:26px}
-.box{background:rgba(255,255,255,.04);border:1px solid rgba(233,201,106,.25);border-radius:20px;padding:26px;margin-bottom:26px}
-.sect{color:#cbb27a;letter-spacing:5px;font-size:12px;text-align:center;margin:0 0 16px}
-.desc{font-size:15px;line-height:1.7;color:#f2e6c6}
-.desc .title{text-align:center;color:#e9c96a;font-weight:800;letter-spacing:2px;font-size:17px;margin-bottom:14px}
-.desc p{margin-bottom:12px}
-.desc .center{text-align:center;color:#cbb27a;font-size:14px}
-.when{display:flex;justify-content:space-between;font-size:15px;padding:9px 0}
-.when+.when{border-top:1px solid rgba(233,201,106,.12)}
-.when b{color:#e9c96a}
-.when span{color:#cbb27a}
-.btn{display:block;text-align:center;padding:16px;border-radius:14px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;text-decoration:none;font-family:'Montserrat',Arial,sans-serif;margin-bottom:26px}
-.btn:hover{filter:brightness(1.08)}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px;overflow-x:hidden}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o)}
+@keyframes twinkle{0%,100%{opacity:var(--min);transform:scale(.6)}50%{opacity:var(--max);transform:scale(1.2)}}
+.sparkle{position:absolute;pointer-events:none;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o);opacity:var(--min)}
+.sparkle::before,.sparkle::after{content:'';position:absolute;left:50%;top:50%;background:#fff;transform:translate(-50%,-50%)}
+.sparkle::before{width:100%;height:2px;border-radius:2px}
+.sparkle::after{width:2px;height:100%;border-radius:2px}
+.card{position:relative;z-index:1;width:100%;max-width:480px}
+.logo{display:block;margin:0 auto 18px;width:120px;height:120px;object-fit:cover;border-radius:14px;box-shadow:0 0 40px rgba(233,201,106,.25)}
+h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size:40px}
+.sub{text-align:center;color:#cbb27a;letter-spacing:6px;font-size:16px;font-weight:700;margin:8px 0 6px}
+.stars{text-align:center;color:#e9c96a;letter-spacing:8px;font-size:14px;margin-bottom:22px}
+.poster{display:block;width:100%;border-radius:20px;border:1px solid rgba(233,201,106,.35);box-shadow:0 0 50px rgba(233,201,106,.25)}
+.sect{color:#cbb27a;letter-spacing:5px;font-size:12px;text-align:center;margin:26px 0 14px}
+.box{background:rgba(20,14,7,.55);border:1px solid rgba(233,201,106,.25);border-radius:24px;padding:26px;margin-bottom:26px;backdrop-filter:blur(4px)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(233,201,106,.12)}
+.row:last-child{border-bottom:none}
+.k{font-size:11px;letter-spacing:3px;color:#8a764d;white-space:nowrap;padding-top:3px}
+.v{font-size:15px;font-weight:700;color:#f2e6c6;text-align:right}
+.age{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:8px;border:1px solid rgba(233,201,106,.5);color:#e9c96a;font-size:11px;letter-spacing:2px;vertical-align:middle}
+button{width:100%;margin-top:4px;padding:16px;border:none;border-radius:22px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif;text-decoration:none;display:block;text-align:center}
+button:hover,.goback:hover{filter:brightness(1.08)}
+.goback{text-decoration:none;display:block;text-align:center;margin:0 0 26px;padding:14px;border-radius:22px;border:1px solid rgba(233,201,106,.4);color:#cbb27a;font-size:13px;letter-spacing:3px}
+.reg{margin-top:22px;padding:16px!important}
 </style>
 </head>
 <body>
+<div id="sky"></div>
 <div class="card">
-  <a class="back" href="index.html">← НА ГЛАВНУЮ</a>
-  <h1>NEW YEAR SHOW 2027</h1>
-  <p class="sub">ГЛАВНАЯ НОЧЬ ГОДА ОТ FAMES</p>
+  <img src="logo.png" alt="FAMES" class="logo" onerror="this.style.display='none'">
+  <h1>FAMES</h1>
+  <p class="sub">18+</p>
+  <p class="stars">✦ ✦ ✦</p>
 
-  <div class="poster-wrap">
-    <img src="poster.jpg" alt="Афиша New Year Show 2027" class="poster" onerror="this.style.display='none'">
-  </div>
+  <a class="goback" href="index.html">← НА ГЛАВНУЮ</a>
 
+  <img src="poster.jpg" alt="Афиша: FAMES Новогоднее шоу, 30 декабря, 23:00–05:00, DJ Donchik, АРТ-ХАУС" class="poster">
+
+  <p class="sect">ДЕТАЛИ</p>
   <div class="box">
-    <p class="sect">КОГДА И ГДЕ</p>
-    <p class="when"><b>Дата</b><span>30 декабря 2026</span></p>
-    <p class="when"><b>Время</b><span>23:00 – 05:00</span></p>
-    <p class="when"><b>Место</b><span>АРТ-ХАУС</span></p>
-    <p class="when"><b>Возраст</b><span>18+</span></p>
+    <div class="row"><span class="k">ЧТО</span><span class="v">Новогоднее шоу<span class="age">18+</span></span></div>
+    <div class="row"><span class="k">КОГДА</span><span class="v">30 декабря · 23:00 – 05:00</span></div>
+    <div class="row"><span class="k">DJ</span><span class="v">Donchik</span></div>
+    <div class="row"><span class="k">ГДЕ</span><span class="v">АРТ-ХАУС · Воровского, 1</span></div>
+    <div class="row"><span class="k">ВХОД</span><span class="v">По билету с QR-кодом</span></div>
   </div>
 
-  <div class="box">
-    <p class="sect">О МЕРОПРИЯТИИ</p>
-    <div class="desc">
-      <p class="title">🎄 FAMES NEW YEAR SHOW 2027 🎄</p>
-      <p class="center">Всем привет! На связи FAMES! 🥂</p>
-      <p>Мы приглашаем вас провести незабываемую новогоднюю ночь вместе с нами! Вас ждут 🔥</p>
-      <p>🎧 Главный DJ вечера — <b>DJ DONCHIK</b>, а также другие приглашённые диджеи.</p>
-      <p>🎁 Интересные интерактивы и новогодние сюрпризы.</p>
-      <p>🍾 Конкурсы с алкогольными призами и многое другое!</p>
-      <p>Больше подробностей о конкурсах и сюрпризах вы узнаете уже завтра в нашем проморолике 👀</p>
-      <p>Заряжайтесь новогодним настроением, собирайте друзей и готовьтесь к незабываемой ночи!</p>
-      <p class="center">FAMES ждёт именно тебя! ❤️‍🔥</p>
-    </div>
-  </div>
-
-  <a class="btn" href="index.html">🎫 БИЛЕТЫ ТУТ</a>
+  <a class="button reg" href="index.html#reg">Зарегистрироваться</a>
 </div>
+<script>
+/* Звёздное небо — как на главной: 200 звёзд + 14 искристых */
+(function(){
+  const sky=document.getElementById('sky');
+  const colors=['255,255,255','255,255,255','233,201,106','240,212,136','200,220,255'];
+  for(let i=0;i<200;i++){
+    const s=document.createElement('div');
+    const roll=Math.random();
+    let size,min,max;
+    if(roll<0.45){size=1+Math.random();min=0;max=.5+Math.random()*.3}
+    else if(roll<0.8){size=2+Math.random()*1.5;min=.1;max=.7+Math.random()*.3}
+    else{size=3.5+Math.random()*3;min=.2;max=1}
+    s.className='star';
+    s.style.width=size+'px';
+    s.style.height=size+'px';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    const c=colors[Math.floor(Math.random()*colors.length)];
+    s.style.background='rgb('+c+')';
+    s.style.boxShadow='0 0 '+(size*4)+'px rgba('+c+',.95), 0 0 '+(size*10)+'px rgba('+c+',.5)';
+    s.style.setProperty('--d',(1.2+Math.random()*5)+'s');
+    s.style.setProperty('--o',(-Math.random()*8)+'s');
+    s.style.setProperty('--min',min);
+    s.style.setProperty('--max',max);
+    sky.appendChild(s);
+  }
+  for(let i=0;i<14;i++){
+    const s=document.createElement('div');
+    const size=6+Math.random()*10;
+    s.className='sparkle';
+    s.style.width=size+'px';
+    s.style.height=size+'px';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.setProperty('--d',(1.5+Math.random()*4)+'s');
+    s.style.setProperty('--o',(-Math.random()*8)+'s');
+    s.style.setProperty('--min',0);
+    sky.appendChild(s);
+  }
+})();
+</script>
 </body>
 </html>
