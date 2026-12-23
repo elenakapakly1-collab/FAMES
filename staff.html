@@ -130,39 +130,8 @@ const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomai
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
 let currentCode='';
-let scanStream=null,scanRAF=null,lastCode='';
-
-/* ---- Звуки: зелёный «динь-дон», красный «тревожный бип» ---- */
-let audioCtx=null;
-function beep(freq,start,dur,type,vol){
-  const o=audioCtx.createOscillator();
-  const g=audioCtx.createGain();
-  o.type=type||'sine';
-  o.frequency.value=freq;
-  g.gain.setValueAtTime(0.0001,start);
-  g.gain.exponentialRampToValueAtTime(vol||0.25,start+0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
-  o.connect(g);g.connect(audioCtx.destination);
-  o.start(start);o.stop(start+dur+0.05);
-}
-function soundOk(){
-  try{
-    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended')audioCtx.resume();
-    const t=audioCtx.currentTime;
-    beep(784,t,0.18,'sine',0.3);
-    beep(1047,t+0.16,0.35,'sine',0.3);
-  }catch(e){}
-}
-function soundBad(){
-  try{
-    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended')audioCtx.resume();
-    const t=audioCtx.currentTime;
-    beep(220,t,0.22,'square',0.18);
-    beep(180,t+0.28,0.34,'square',0.18);
-  }catch(e){}
-}
+let scanStream=null,scanRAF=null;
+let lastCode='',lastCodeAt=0;
 
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fmt(iso){if(!iso)return '—';try{return new Date(iso).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}catch(e){return iso}}
@@ -187,13 +156,12 @@ function showChecker(){
   document.getElementById('checker').classList.remove('hidden');
 }
 
-/* Большая карточка вердикта + звук */
+/* Большая карточка вердикта */
 function verdict(cls,big,sub,info,withBtn){
   const v=document.getElementById('verdict');
   v.className=cls;
   v.innerHTML='<div class="v-big">'+big+'</div>'+(sub?'<div class="v-sub">'+sub+'</div>':'')+(info?'<div class="v-info">'+info+'</div>':'')+(withBtn?'<button id="markBtn" onclick="markUsed()">✓ Засчитать вход</button>':'');
   v.classList.remove('hidden');
-  if(cls==='pass')soundOk();else if(cls==='deny')soundBad();
   v.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
@@ -208,7 +176,7 @@ async function startScan(){
     document.getElementById('scanHint').classList.remove('hidden');
     document.getElementById('stopBtn').classList.remove('hidden');
     document.getElementById('scanBtn').classList.add('hidden');
-    lastCode='';
+    lastCode='';lastCodeAt=0;
     tick();
   }catch(e){
     verdict('deny','КАМЕРА НЕДОСТУПНА','','Разрешите доступ к камере или проверьте код вручную',false);
@@ -242,8 +210,10 @@ function tick(){
       const m=data.match(/code=([A-Za-z0-9\-]+)/);
       if(m)data=m[1];
       data=data.toUpperCase();
-      if(data!==lastCode){
+      /* Новый код проверяем сразу; тот же код — не чаще раза в 2,5 секунды */
+      if(data!==lastCode||Date.now()-lastCodeAt>2500){
         lastCode=data;
+        lastCodeAt=Date.now();
         document.getElementById('code').value=data;
         navigator.vibrate&&navigator.vibrate(120);
         checkTicket();
