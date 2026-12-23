@@ -36,7 +36,21 @@ button:hover{filter:brightness(1.08)}
 .cnt{flex:1;min-width:150px;background:rgba(20,14,7,.6);border:1px solid rgba(233,201,106,.25);border-radius:16px;padding:18px;text-align:center;backdrop-filter:blur(4px)}
 .cnt .num{font-size:32px;color:#e9c96a;font-weight:800}
 .cnt .lbl{font-size:10px;letter-spacing:2px;color:#cbb27a;margin-top:6px}
-.tools{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
+.tools{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.upd{font-size:11px;color:#8a764d;letter-spacing:1px}
+.search{position:relative;margin-bottom:14px}
+.search input{padding-left:40px;letter-spacing:1px}
+.search .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#8a764d;font-size:16px;pointer-events:none}
+.filters{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.chip{padding:8px 18px;border-radius:999px;border:1px solid rgba(233,201,106,.35);background:transparent;color:#cbb27a;font-size:12px;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
+.chip.on{background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;border-color:transparent;font-weight:700}
+.chart{background:rgba(20,14,7,.6);border:1px solid rgba(233,201,106,.25);border-radius:20px;padding:22px 22px 14px;margin-bottom:20px;backdrop-filter:blur(4px)}
+.chart h3{color:#cbb27a;font-size:11px;letter-spacing:3px;text-align:center;margin-bottom:16px;font-weight:700}
+.bars{display:flex;gap:6px;align-items:flex-end;height:110px}
+.bar-w{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#f0d488,#a8842e);min-height:2px}
+.bar-l{font-size:9px;color:#8a764d;margin-top:6px;white-space:nowrap}
+.bar-n{font-size:11px;color:#e9c96a;font-weight:700;margin-top:2px}
 .tablewrap{overflow-x:auto;padding:12px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{color:#cbb27a;font-size:10px;letter-spacing:2px;text-align:left;padding:10px 10px;border-bottom:1px solid rgba(233,201,106,.35)}
@@ -45,6 +59,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(233,201,106,.12)}
 .del:hover{background:rgba(255,123,123,.12)}
 .st-on{color:#8fdc9a}.st-wait{color:#cbb27a}
 .code-cell{color:#e9c96a;font-weight:700;letter-spacing:1px}
+.found{font-size:12px;color:#8a764d;text-align:center;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -58,125 +73,3 @@ td{padding:11px 10px;border-bottom:1px solid rgba(233,201,106,.12)}
     <label>ЛОГИН</label>
     <input id="login" autocomplete="username">
     <label>ПАРОЛЬ</label>
-    <input type="password" id="pwd" autocomplete="current-password">
-    <button class="big" onclick="login()">Войти</button>
-    <p class="err" id="gerr"></p>
-  </div>
-
-  <div class="hidden" id="panel">
-    <div class="counters">
-      <div class="cnt"><div class="num" id="cTotal">0</div><div class="lbl">ВСЕГО ГОСТЕЙ</div></div>
-      <div class="cnt"><div class="num" id="cOn">0</div><div class="lbl">ОТМЕЧЕНО НА ВХОДЕ</div></div>
-      <div class="cnt"><div class="num" id="cWait">0</div><div class="lbl">ОЖИДАЮТ ВХОДА</div></div>
-    </div>
-    <div class="tools">
-      <button class="small" onclick="refresh()">Обновить</button>
-      <button class="small" onclick="logout()">Выйти</button>
-    </div>
-    <div class="box tablewrap">
-      <table>
-        <thead><tr><th>КОД</th><th>ИМЯ</th><th>КОНТАКТ</th><th>ДАТА РЕГИСТРАЦИИ</th><th>СТАТУС</th><th></th></tr></thead>
-        <tbody id="rows"><tr><td colspan="6" style="text-align:center;color:#cbb27a">Загрузка…</td></tr></tbody>
-      </table>
-    </div>
-  </div>
-</div>
-<script>
-/* Звёздное небо — притушенная версия: 150 звёзд + 8 искристых */
-(function(){
-  const sky=document.getElementById('sky');
-  const colors=['255,255,255','255,255,255','233,201,106','240,212,136','200,220,255'];
-  for(let i=0;i<150;i++){
-    const s=document.createElement('div');
-    const roll=Math.random();
-    let size,min,max;
-    if(roll<0.5){size=1+Math.random();min=0;max=.25+Math.random()*.2}
-    else if(roll<0.85){size=2+Math.random()*1.5;min=.05;max=.4+Math.random()*.2}
-    else{size=3+Math.random()*2.5;min=.1;max=.55}
-    s.className='star';
-    s.style.width=size+'px';
-    s.style.height=size+'px';
-    s.style.left=Math.random()*100+'%';
-    s.style.top=Math.random()*100+'%';
-    const c=colors[Math.floor(Math.random()*colors.length)];
-    s.style.background='rgb('+c+')';
-    s.style.boxShadow='0 0 '+(size*2.5)+'px rgba('+c+',.6), 0 0 '+(size*6)+'px rgba('+c+',.3)';
-    s.style.setProperty('--d',(1.5+Math.random()*5)+'s');
-    s.style.setProperty('--o',(-Math.random()*8)+'s');
-    s.style.setProperty('--min',min);
-    s.style.setProperty('--max',max);
-    sky.appendChild(s);
-  }
-  for(let i=0;i<8;i++){
-    const s=document.createElement('div');
-    const size=5+Math.random()*7;
-    s.className='sparkle';
-    s.style.width=size+'px';
-    s.style.height=size+'px';
-    s.style.left=Math.random()*100+'%';
-    s.style.top=Math.random()*100+'%';
-    s.style.setProperty('--d',(2+Math.random()*4)+'s');
-    s.style.setProperty('--o',(-Math.random()*8)+'s');
-    s.style.setProperty('--min',0);
-    sky.appendChild(s);
-  }
-})();
-
-const ADMIN_LOGIN="famesnewyear2027";
-const ADMIN_PASSWORD="fames30.12.2026";
-const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
-firebase.initializeApp(firebaseConfig);
-const db=firebase.firestore();
-
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
-function fmt(iso){if(!iso)return '—';try{return new Date(iso).toLocaleString('ru-RU')}catch(e){return iso}}
-
-function login(){
-  const l=document.getElementById('login').value.trim();
-  const p=document.getElementById('pwd').value;
-  const gerr=document.getElementById('gerr');
-  if(l===ADMIN_LOGIN&&p===ADMIN_PASSWORD){
-    sessionStorage.setItem('fames_admin','1');
-    showPanel();
-  }else{
-    gerr.textContent='Неверный логин или пароль';
-  }
-}
-function logout(){sessionStorage.removeItem('fames_admin');location.reload()}
-
-function refresh(){
-  db.collection('guests').get().then(snap=>render(snap)).catch(e=>{
-    document.getElementById('rows').innerHTML='<tr><td colspan="6" style="text-align:center;color:#ff7b7b">Ошибка: '+esc(e.code||e.message)+'</td></tr>';
-  });
-}
-
-function render(snap){
-  const list=snap.docs.map(d=>Object.assign({code:d.id},d.data())).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
-  let on=0;list.forEach(g=>{if(g.used)on++});
-  document.getElementById('cTotal').textContent=list.length;
-  document.getElementById('cOn').textContent=on;
-  document.getElementById('cWait').textContent=list.length-on;
-  const tbody=document.getElementById('rows');
-  if(!list.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#cbb27a">Пока нет зарегистрированных гостей</td></tr>';return}
-  tbody.innerHTML=list.map(g=>
-    '<tr><td class="code-cell">'+esc(g.code)+'</td><td>'+esc(g.name)+'</td><td>'+esc(g.contact)+'</td><td>'+fmt(g.createdAt)+'</td><td class="'+(g.used?'st-on">Отмечен на входе':'st-wait">Ожидает входа')+'</td><td><button class="del" onclick="del(\''+esc(g.code)+'\')">Удалить</button></td></tr>'
-  ).join('');
-}
-
-function showPanel(){
-  document.getElementById('gate').classList.add('hidden');
-  document.getElementById('panel').classList.remove('hidden');
-  refresh();
-}
-
-async function del(code){
-  if(!confirm('Удалить гостя '+code+'?'))return;
-  try{await db.collection('guests').doc(code).delete();refresh()}
-  catch(e){alert('Ошибка: '+(e.code||e.message))}
-}
-
-if(sessionStorage.getItem('fames_admin')==='1')showPanel();
-document.getElementById('pwd').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
-</script>
-</body>
-</html>
