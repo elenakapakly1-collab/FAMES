@@ -31,7 +31,6 @@ button:hover{filter:brightness(1.08)}
 .small{margin-top:16px;padding:9px 16px;font-size:12px}
 .err{color:#ff7b7b;text-align:center;margin-top:12px;font-size:14px;min-height:18px}
 .hidden{display:none}
-/* Карточка результата — большая, поверх всего */
 #verdict{margin-bottom:18px;border-radius:20px;padding:22px 18px;text-align:center;border:2px solid transparent;animation:pop .25s ease}
 @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 .v-big{font-size:26px;font-weight:800;letter-spacing:2px;line-height:1.2}
@@ -133,6 +132,38 @@ const db=firebase.firestore();
 let currentCode='';
 let scanStream=null,scanRAF=null,lastCode='';
 
+/* ---- Звуки: зелёный «динь-дон», красный «тревожный бип» ---- */
+let audioCtx=null;
+function beep(freq,start,dur,type,vol){
+  const o=audioCtx.createOscillator();
+  const g=audioCtx.createGain();
+  o.type=type||'sine';
+  o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,start);
+  g.gain.exponentialRampToValueAtTime(vol||0.25,start+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
+  o.connect(g);g.connect(audioCtx.destination);
+  o.start(start);o.stop(start+dur+0.05);
+}
+function soundOk(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const t=audioCtx.currentTime;
+    beep(784,t,0.18,'sine',0.3);
+    beep(1047,t+0.16,0.35,'sine',0.3);
+  }catch(e){}
+}
+function soundBad(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const t=audioCtx.currentTime;
+    beep(220,t,0.22,'square',0.18);
+    beep(180,t+0.28,0.34,'square',0.18);
+  }catch(e){}
+}
+
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fmt(iso){if(!iso)return '—';try{return new Date(iso).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}catch(e){return iso}}
 
@@ -156,12 +187,13 @@ function showChecker(){
   document.getElementById('checker').classList.remove('hidden');
 }
 
-/* Большая карточка вердикта */
+/* Большая карточка вердикта + звук */
 function verdict(cls,big,sub,info,withBtn){
   const v=document.getElementById('verdict');
   v.className=cls;
   v.innerHTML='<div class="v-big">'+big+'</div>'+(sub?'<div class="v-sub">'+sub+'</div>':'')+(info?'<div class="v-info">'+info+'</div>':'')+(withBtn?'<button id="markBtn" onclick="markUsed()">✓ Засчитать вход</button>':'');
   v.classList.remove('hidden');
+  if(cls==='pass')soundOk();else if(cls==='deny')soundBad();
   v.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
@@ -237,7 +269,7 @@ async function checkTicket(){
     if(d.used){
       verdict('deny','БИЛЕТ УЖЕ ИСПОЛЬЗОВАН',esc(d.name),'вошёл в '+fmt(d.usedAt)+' · повторный вход не засчитывается',false);
     }else{
-      verdict('pass','ДОСТУП РАЗРЕШЁН','Гость: '+esc(d.name),'Светите фонариком наверх и пропустите — затем нажмите кнопку ниже',true);
+      verdict('pass','ДОСТУП РАЗРЕШЁН','Гость: '+esc(d.name),'Пропустите гостя — затем нажмите кнопку ниже',true);
     }
   }catch(e){verdict('deny','ОШИБКА','',''+(e.code||e.message),false)}
 }
