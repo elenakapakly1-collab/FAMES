@@ -60,6 +60,26 @@ td{padding:11px 10px;border-bottom:1px solid rgba(233,201,106,.12)}
 .del:hover{background:rgba(255,123,123,.12)}
 .st-on{color:#8fdc9a}.st-wait{color:#cbb27a}
 .code-cell{color:#e9c96a;font-weight:700;letter-spacing:1px}
+/* ── Отчёт по опроснику «Откуда вас узнали» ── */
+.survey{margin-bottom:20px}
+.survey .sv-title{color:#cbb27a;font-size:11px;letter-spacing:3px;text-align:center;margin-bottom:16px;font-weight:700}
+.sv-chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+.sv-chip{flex:1;min-width:130px;background:rgba(0,0,0,.45);border:1px solid rgba(233,201,106,.22);border-radius:16px;padding:14px 10px;text-align:center}
+.sv-chip .ic{font-size:18px;display:block;margin-bottom:4px}
+.sv-chip .num{font-size:26px;color:#e9c96a;font-weight:800;display:block;line-height:1.1}
+.sv-chip .pct{font-size:10px;letter-spacing:1px;color:#cbb27a;display:block;margin-top:3px}
+.srow{margin-bottom:12px}
+.srow .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:5px}
+.srow .lbl{color:#f2e6c6}
+.srow .val{color:#e9c96a;font-weight:700}
+.srow .val small{color:#cbb27a;font-weight:400;font-size:10px;margin-left:5px}
+.srow .track{height:9px;border-radius:6px;background:rgba(0,0,0,.45);border:1px solid rgba(233,201,106,.18);overflow:hidden}
+.srow .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#dcb75a,#f0d488);width:0;transition:width .6s ease}
+.srow .fill.zero{background:rgba(233,201,106,.2)}
+.sv-custom{margin:14px 0 0;padding:0;list-style:none}
+.sv-custom li{font-size:12px;color:#cbb27a;line-height:1.8;padding-left:16px;position:relative}
+.sv-custom li::before{content:'↳';position:absolute;left:0;color:#8a764d}
+.sv-empty{font-size:12px;color:#8a764d;text-align:center;padding:6px 0}
 </style>
 </head>
 <body>
@@ -79,6 +99,14 @@ td{padding:11px 10px;border-bottom:1px solid rgba(233,201,106,.12)}
   </div>
 
   <div class="hidden" id="panel">
+
+    <div class="box survey">
+      <h3 class="sv-title">✨ ОТКУДА ВАС УЗНАЛИ?</h3>
+      <div class="sv-chips" id="svChips"></div>
+      <div id="svRows"></div>
+      <div id="svCustom"></div>
+    </div>
+
     <div class="counters">
       <div class="cnt"><div class="num" id="cTotal">0</div><div class="lbl">ВСЕГО ГОСТЕЙ</div></div>
       <div class="cnt"><div class="num" id="cOn">0</div><div class="lbl">ОТМЕЧЕНО НА ВХОДЕ</div></div>
@@ -190,6 +218,7 @@ function refresh(){
     allGuests=snap.docs.map(d=>Object.assign({code:d.id},d.data()))
       .sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
     renderStats();
+    renderSurvey();
     renderChart();
     renderRows();
     document.getElementById('updTime').textContent='обновлено '+new Date().toLocaleTimeString('ru-RU');
@@ -203,6 +232,60 @@ function renderStats(){
   document.getElementById('cTotal').textContent=allGuests.length;
   document.getElementById('cOn').textContent=on;
   document.getElementById('cWait').textContent=allGuests.length-on;
+}
+
+/* ── Отчёт по опроснику «Откуда вас узнали» ── */
+const SV={
+  friends:['🤝','Друзья и знакомые'],
+  channel:['📢','Telegram-канал'],
+  socials:['📱','Соцсети'],
+  other:['✍️','Свой вариант']
+};
+const SV_ORDER=['friends','channel','socials','other'];
+
+function renderSurvey(){
+  const total=allGuests.length;
+  const counts={friends:0,channel:0,socials:0,other:0,noanswer:0};
+  const custom=[];
+  allGuests.forEach(g=>{
+    const s=g.source;
+    if(s in counts)counts[s]++;
+    else counts.noanswer++;
+    if(s==='other'&&g.sourceCustom)custom.push(g.sourceCustom);
+  });
+
+  /* Плитки с цифрами и процентами */
+  const chips=document.getElementById('svChips');
+  chips.innerHTML=SV_ORDER.map(k=>{
+    const c=counts[k];
+    const pct=total?Math.round(c/total*100):0;
+    return '<div class="sv-chip"><span class="ic">'+SV[k][0]+'</span><span class="num">'+c+'</span><span class="pct">'+SV[k][1].toUpperCase()+' · '+pct+'%</span></div>';
+  }).join('');
+
+  /* Полоски с точными процентами */
+  let html=SV_ORDER.map(k=>{
+    const c=counts[k];
+    const pct=total?Math.round(c/total*100):0;
+    return '<div class="srow"><div class="top"><span class="lbl">'+SV[k][0]+' '+SV[k][1]+'</span><span class="val">'+c+'<small>· '+pct+'%</small></span></div><div class="track"><div class="fill'+(c?'':' zero')+'" data-w="'+(c?pct:0)+'"></div></div></div>';
+  }).join('');
+  if(counts.noanswer){
+    const pct=total?Math.round(counts.noanswer/total*100):0;
+    html+='<div class="srow"><div class="top"><span class="lbl" style="color:#8a764d">· Без ответа</span><span class="val" style="color:#8a764d">'+counts.noanswer+'<small>· '+pct+'%</small></span></div><div class="track"><div class="fill zero" data-w="'+pct+'"></div></div></div>';
+  }
+  const rowsEl=document.getElementById('svRows');
+  rowsEl.innerHTML=html;
+  requestAnimationFrame(()=>{
+    rowsEl.querySelectorAll('.fill').forEach(f=>{f.style.width=f.dataset.w+'%'});
+  });
+
+  /* Свои варианты гостей */
+  const cust=document.getElementById('svCustom');
+  if(custom.length){
+    cust.innerHTML=custom.slice(0,10).map(t=>'<li>'+esc(t)+'</li>').join('')+
+      (custom.length>10?'<li>…и ещё '+(custom.length-10)+'</li>':'');
+  }else{
+    cust.innerHTML=total?'<p class="sv-empty">Своих вариантов пока нет</p>':'<p class="sv-empty">Пока нет ни одной регистрации</p>';
+  }
 }
 
 function renderChart(){
