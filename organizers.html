@@ -9,31 +9,30 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;padding:30px 16px 40px;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;padding:40px 16px 40px;overflow-x:hidden}
 #sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .star{position:absolute;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o)}
 @keyframes twinkle{0%,100%{opacity:var(--min);transform:scale(.6)}50%{opacity:var(--max);transform:scale(1.2)}}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
-.flake{position:absolute;top:-20px;color:#fff;opacity:0;animation:flakefall var(--t) linear infinite;animation-delay:var(--o)}
-@keyframes flakefall{
-  0%{transform:translate(0,0) rotate(0deg);opacity:0}
-  10%{opacity:var(--peak)}
-  85%{opacity:var(--peak)}
-  100%{transform:translate(var(--dx),105vh) rotate(120deg);opacity:0}
-}
+.sparkle{position:absolute;pointer-events:none;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o);opacity:var(--min)}
+.sparkle::before,.sparkle::after{content:'';position:absolute;left:50%;top:50%;background:#fff;transform:translate(-50%,-50%)}
+.sparkle::before{width:100%;height:2px;border-radius:2px}
+.sparkle::after{width:2px;height:100%;border-radius:2px}
 .wrap{position:relative;z-index:1;max-width:900px;margin:0 auto}
-h1{text-align:center;color:#e9c96a;letter-spacing:8px;font-weight:800;font-size:28px;margin-bottom:6px}
-.sub{text-align:center;color:#cbb27a;letter-spacing:4px;font-size:12px;margin-bottom:24px}
-/* Экран входа: логин + пароль */
-#gate{position:fixed;inset:0;z-index:50;background:rgba(11,8,5,.97);display:flex;align-items:center;justify-content:center;padding:20px}
-.gatebox{background:rgba(20,14,7,.8);border:1px solid rgba(233,201,106,.3);border-radius:24px;padding:30px;max-width:360px;width:100%;text-align:center}
-.gatebox h2{color:#e9c96a;font-size:15px;letter-spacing:3px;margin-bottom:18px;font-weight:800}
-.gatebox label{display:block;font-size:11px;letter-spacing:3px;color:#cbb27a;margin:12px 0 6px;text-align:left}
-.gatebox label:first-of-type{margin-top:0}
-.gatebox input{width:100%;padding:13px;border-radius:18px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.5);color:#f2e6c6;font-size:16px;text-align:center;font-family:'Montserrat',Arial,sans-serif}
-.gatebox input:focus{outline:none;border-color:#e9c96a}
-.gatebox button{width:100%;margin-top:16px;padding:13px;border:none;border-radius:20px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
-.gerr{color:#ff7b7b;font-size:12px;margin-top:10px;min-height:16px}
+/* ── Бренд-шапка как на «Сотрудниках» ── */
+.brandwrap{text-align:center;margin-bottom:26px;position:relative}
+.brandplus{position:absolute;top:-14px;left:calc(50% - 74px);color:#e9c96a;font-size:15px;font-weight:700;animation:twinkle 3s ease-in-out infinite}
+h1.brand{color:#e9c96a;letter-spacing:14px;font-weight:800;font-size:44px;text-indent:14px}
+.brandsub{color:#cbb27a;letter-spacing:9px;font-size:14px;font-weight:600;margin-top:6px;text-indent:9px}
+/* ── Рамка входа ── */
+#gate{min-height:70vh;display:flex;flex-direction:column;justify-content:center}
+.gatebox{border:1px solid rgba(233,201,106,.28);border-radius:30px;padding:30px 26px;max-width:520px;width:100%;margin:0 auto;background:rgba(0,0,0,.15)}
+.gatebox label{display:block;font-size:12px;letter-spacing:4px;color:#cbb27a;margin:20px 0 8px}
+.gatebox label:first-child{margin-top:0}
+.gatebox input{width:100%;padding:16px;border-radius:20px;border:1px solid rgba(233,201,106,.14);background:rgba(5,3,1,.85);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
+.gatebox input:focus{outline:none;border-color:rgba(233,201,106,.45)}
+.gatebox button{width:100%;margin-top:22px;padding:17px;border:none;border-radius:26px;background:linear-gradient(135deg,#f5d97e,#e2b84f);color:#2a1f0a;font-size:17px;font-weight:700;letter-spacing:1px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
+.gatebox button:hover{filter:brightness(1.06)}
+.gerr{color:#ff7b7b;font-size:13px;margin-top:12px;text-align:center;min-height:16px}
 .hidden{display:none}
 /* ── Сводка опросника (компактная, в самом верху) ── */
 .sr{background:rgba(20,14,7,.55);border:1px solid rgba(233,201,106,.25);border-radius:20px;margin:0 0 20px;color:#f2e6c6;overflow:hidden}
@@ -83,24 +82,30 @@ tr:hover td{background:rgba(233,201,106,.04)}
 </head>
 <body>
 <div id="sky"></div>
-<div id="snow"></div>
 
-<!-- Экран входа: логин + пароль, без них содержимое не видно -->
+<!-- Экран входа: как на «Сотрудниках» — FAMES, подпись, рамка с логином и паролем -->
 <div id="gate">
+  <div class="brandwrap">
+    <span class="brandplus">+</span>
+    <h1 class="brand">FAMES</h1>
+    <p class="brandsub">ОРГАНИЗАТОРАМ</p>
+  </div>
   <div class="gatebox">
-    <h2>ВХОД ОРГАНИЗАТОРА</h2>
     <label>ЛОГИН</label>
     <input id="login" autocomplete="off">
     <label>ПАРОЛЬ</label>
     <input id="pwd" type="password" autocomplete="off">
-    <button onclick="unlock()">ВОЙТИ</button>
+    <button onclick="unlock()">Войти</button>
     <p class="gerr" id="gerr"></p>
   </div>
 </div>
 
 <div class="wrap hidden" id="content">
-  <h1>FAMES · ОРГАНИЗАТОРАМ</h1>
-  <p class="sub">NEW YEAR SHOW 2027</p>
+  <div class="brandwrap">
+    <span class="brandplus">+</span>
+    <h1 class="brand" style="font-size:34px">FAMES</h1>
+    <p class="brandsub" style="font-size:12px">ОРГАНИЗАТОРАМ · ОТЧЁТ</p>
+  </div>
 
   <!-- ═══ СВОДКА ОПРОСНИКА «ОТКУДА ВАС УЗНАЛИ» — наверху, до таблиц ═══ -->
   <div class="sr" id="srBox" onclick="document.getElementById('srBox').classList.toggle('open')">
@@ -139,38 +144,41 @@ tr:hover td{background:rgba(233,201,106,.04)}
 </div>
 
 <script>
-/* Звёзды и снег — как на главной */
+/* Звёздное небо с точками и крестиками — как на «Сотрудниках» */
 (function(){
   const sky=document.getElementById('sky');
   const colors=['255,255,255','255,255,255','233,201,106','240,212,136','200,220,255'];
-  for(let i=0;i<140;i++){
+  for(let i=0;i<170;i++){
     const s=document.createElement('div');
-    const size=1+Math.random()*3;
+    const roll=Math.random();
+    let size,min,max;
+    if(roll<0.45){size=1+Math.random();min=0;max=.5+Math.random()*.3}
+    else if(roll<0.85){size=2+Math.random()*1.5;min=.1;max=.7+Math.random()*.3}
+    else{size=3+Math.random()*2.5;min=.2;max=.95}
     s.className='star';
     s.style.width=size+'px';s.style.height=size+'px';
     s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
     const c=colors[Math.floor(Math.random()*colors.length)];
     s.style.background='rgb('+c+')';
     s.style.boxShadow='0 0 '+(size*4)+'px rgba('+c+',.9)';
-    s.style.setProperty('--d',(1.5+Math.random()*4)+'s');
+    s.style.setProperty('--d',(1.2+Math.random()*5)+'s');
     s.style.setProperty('--o',(-Math.random()*8)+'s');
-    s.style.setProperty('--min',.1);
-    s.style.setProperty('--max',.8);
+    s.style.setProperty('--min',min);
+    s.style.setProperty('--max',max);
     sky.appendChild(s);
   }
-  const snow=document.getElementById('snow');
-  const glyphs=['❄','❅','❆'];
-  for(let i=0;i<10;i++){
-    const f=document.createElement('div');
-    f.className='flake';
-    f.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
-    f.style.fontSize=(8+Math.random()*10)+'px';
-    f.style.left=Math.random()*100+'%';
-    f.style.setProperty('--peak',(0.08+Math.random()*0.1).toFixed(2));
-    f.style.setProperty('--t',(14+Math.random()*14)+'s');
-    f.style.setProperty('--o',(-Math.random()*24)+'s');
-    f.style.setProperty('--dx',(Math.random()*60-30)+'px');
-    snow.appendChild(f);
+  for(let i=0;i<12;i++){
+    const s=document.createElement('div');
+    const size=6+Math.random()*10;
+    s.className='sparkle';
+    s.style.width=size+'px';
+    s.style.height=size+'px';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.setProperty('--d',(1.5+Math.random()*4)+'s');
+    s.style.setProperty('--o',(-Math.random()*8)+'s');
+    s.style.setProperty('--min',.15);
+    sky.appendChild(s);
   }
 })();
 
@@ -178,8 +186,8 @@ const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomai
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
 
-/* ── Данные для входа. Поменяйте на свои, если хотите другие ── */
-const ADMIN_LOGIN="fames";
+/* ── Данные для входа ── */
+const ADMIN_LOGIN="famesnewyear2027";
 const ADMIN_PASSWORD="fames30.12.2026";
 
 /* ── Вход: логин и пароль проверяются вместе ── */
@@ -190,6 +198,7 @@ function unlock(){
     sessionStorage.setItem('fames_org','1');
     document.getElementById('gate').classList.add('hidden');
     document.getElementById('content').classList.remove('hidden');
+    window.scrollTo(0,0);
     startListeners();
   }else{
     document.getElementById('gerr').textContent='Неверный логин или пароль';
