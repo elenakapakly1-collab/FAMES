@@ -48,7 +48,7 @@ button:hover{filter:brightness(1.08)}
   96%{opacity:0}
   100%{transform:translate(var(--dx),58px) rotate(55deg);opacity:0}
 }
-/* Неровная снежная шапка на верхнем крае кнопки (тонкая) */
+/* Тонкая неровная снежная шапка на верхнем крае кнопки */
 .snowcap{position:absolute;top:-7px;left:4%;right:4%;height:8px;background:#fdfdff;border-radius:6px 9px 4px 7px;z-index:2;box-shadow:0 2px 5px rgba(0,0,0,.3)}
 .snowcap::after{content:'';position:absolute;left:-3px;right:-3px;top:5px;height:6px;
   background:
@@ -57,9 +57,9 @@ button:hover{filter:brightness(1.08)}
     radial-gradient(circle at 6px 1px,#fdfdff 3px,transparent 3.6px) 2px 1px/19px 6px repeat-x;
 }
 .snowcap::before{content:'';position:absolute;top:-3px;left:8%;width:16px;height:7px;background:#fdfdff;border-radius:50% 50% 42% 42%;
-  box-shadow:34px 2px 0 -1px #fdfdff,-22px 1px 0 -2px #fdfdff,68px 2px 0 0 #fdfdff,106px 1px 0 -2px #fdfdff,142px 2px 0 -1px #fdfdff,178px 1px 0 -2px #fdfdff,214px 2px 0 0 #fdfdff,250px 1px 0 -2px #fdfdff,286px 2px 0 -1px #fdfdff} 
-/* Санта пролетает один раз; картинка santa.png, чёрный фон растворяется */
-.santa{position:fixed;top:56px;left:-160px;z-index:3;width:170px;pointer-events:none;mix-blend-mode:screen;filter:drop-shadow(0 0 16px rgba(233,201,106,.55));animation:santafly 6s ease-in-out forwards}
+  box-shadow:34px 2px 0 -1px #fdfdff,-22px 1px 0 -2px #fdfdff,68px 2px 0 0 #fdfdff,106px 1px 0 -2px #fdfdff,142px 2px 0 -1px #fdfdff,178px 1px 0 -2px #fdfdff,214px 2px 0 0 #fdfdff,250px 1px 0 -2px #fdfdff,286px 2px 0 -1px #fdfdff}
+/* Санта пролетает один раз; картинка santa.png */
+.santa{position:fixed;top:56px;left:-160px;z-index:3;width:170px;pointer-events:none;filter:drop-shadow(0 0 16px rgba(233,201,106,.55));animation:santafly 6s ease-in-out forwards}
 @keyframes santafly{
   0%{transform:translateX(0) translateY(0) rotate(-5deg);opacity:0}
   10%{opacity:1}
@@ -69,6 +69,16 @@ button:hover{filter:brightness(1.08)}
   94%{opacity:1}
   100%{transform:translateX(125vw) translateY(0) rotate(0);opacity:0}
 }
+/* Опросник */
+.qtitle{color:#e9c96a;font-size:15px;font-weight:800;text-align:center;letter-spacing:1px;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{padding:12px 16px;border:1px solid rgba(233,201,106,.35);border-radius:14px;font-size:14px;color:#f2e6c6;background:rgba(0,0,0,.35);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .15s ease}
+.opt.sel{background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-weight:700;border-color:#f0d488}
+.ownwrap{display:none;margin-top:10px}
+.ownwrap.show{display:block}
+.qhint{font-size:11px;color:#cbb27a;text-align:center;margin-top:12px}
+.box.flash{animation:flash .9s ease}
+@keyframes flash{0%,100%{border-color:rgba(233,201,106,.25)}50%{border-color:#f0d488;box-shadow:0 0 24px rgba(233,201,106,.4)}}
 .err{color:#ff7b7b;text-align:center;margin-top:12px;font-size:14px;min-height:18px}
 .hidden{display:none}
 .code{font-size:30px;color:#e9c96a;letter-spacing:3px;text-align:center;margin:10px 0;font-weight:800}
@@ -103,6 +113,22 @@ button:hover{filter:brightness(1.08)}
     <input id="birth" type="date">
     <div class="snowbtn"><button onclick="register()">Зарегистрироваться</button><span class="snowzone"></span><span class="snowcap"></span></div>
     <p class="err" id="err"></p>
+  </div>
+
+  <p class="sect">ОПРОС</p>
+  <div class="box" id="surveyBox">
+    <p class="qtitle">Как вы нашли путь к FAMES? ✨</p>
+    <div class="opts" id="opts">
+      <div class="opt" data-v="friends" onclick="pick(this)">От друзей или знакомых</div>
+      <div class="opt" data-v="channel" onclick="pick(this)">Из Telegram-канала</div>
+      <div class="opt" data-v="socials" onclick="pick(this)">Из социальных сетей</div>
+      <div class="opt" data-v="other" onclick="pick(this)">Свой вариант</div>
+    </div>
+    <div class="ownwrap" id="ownwrap">
+      <label>ВАШ ВАРИАНТ (НЕОБЯЗАТЕЛЬНО)</label>
+      <input id="ownText" placeholder="Напишите, если хотите">
+    </div>
+    <p class="qhint">Без ответа билет не получить — но это буквально один тап 🙂</p>
   </div>
 
   <div class="box hidden" id="resBox">
@@ -186,7 +212,7 @@ button:hover{filter:brightness(1.08)}
     const s=document.createElement('img');
     s.className='santa';
     s.alt='';
-    s.src='santa.png';
+    s.src='santa.png?v=2';
     s.onerror=function(){s.remove()};
     document.body.appendChild(s);
     setTimeout(function(){s.remove()},6200);
@@ -202,11 +228,29 @@ const EXPIRY=new Date('2026-12-31T05:00:00+03:00');
 const KEY='fames_ticket';
 const ADMIN_PASSWORD="fames30.12.2026";
 
+/* Опросник */
+let selSource='';
+function pick(el){
+  document.querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel')});
+  el.classList.add('sel');
+  selSource=el.dataset.v;
+  document.getElementById('ownwrap').classList.toggle('show',selSource==='other');
+}
+function flashSurvey(){
+  const sb=document.getElementById('surveyBox');
+  sb.classList.remove('flash');
+  void sb.offsetWidth;
+  sb.classList.add('flash');
+  sb.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
 function ticketUrl(code){
   return location.origin+location.pathname.replace(/[^\/]*$/,'')+'check.html?code='+encodeURIComponent(code);
 }
 function showTicket(t,isNew){
   document.getElementById('formBox').classList.add('hidden');
+  document.getElementById('surveyBox').classList.add('hidden');
+  document.getElementById('surveySect')&&document.getElementById('surveySect').classList.add('hidden');
   const box=document.getElementById('resBox');
   box.classList.remove('hidden');
   if(!isNew)document.getElementById('okTitle').textContent='Ваш билет готов!';
@@ -307,6 +351,13 @@ async function register(){
   const m=now.getMonth()-b.getMonth();
   if(m<0||(m===0&&now.getDate()<b.getDate()))age--;
   if(age<18){err.textContent='Регистрация только для гостей 18+';return}
+  /* Опросник обязателен */
+  if(!selSource){
+    err.textContent='Сначала выберите, откуда вы о нас узнали — без этого билет не получить';
+    flashSurvey();
+    return;
+  }
+  const own=document.getElementById('ownText').value.trim();
   const btn=document.querySelector('#formBox button');
   btn.disabled=true;btn.textContent='Отправляем…';
   let code='';
@@ -317,13 +368,16 @@ async function register(){
       if(!snap.exists){code=c;break}
     }
     if(!code)throw new Error('Не удалось создать код');
-    await db.collection('guests').doc(code).set({
+    const rec={
       name:name,
       birth:birth,
+      source:selSource,
       createdAt:new Date().toISOString(),
       used:false,
       usedAt:null
-    });
+    };
+    if(selSource==='other'&&own)rec.sourceCustom=own;
+    await db.collection('guests').doc(code).set(rec);
     localStorage.setItem(KEY,JSON.stringify({code:code,name:name}));
     showTicket({code:code,name:name},true);
   }catch(e){
