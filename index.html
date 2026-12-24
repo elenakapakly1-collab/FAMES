@@ -31,31 +31,35 @@ label{display:block;font-size:11px;letter-spacing:3px;color:#cbb27a;margin:16px 
 label:first-child{margin-top:0}
 input{width:100%;padding:13px;border-radius:18px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.5);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
 input:focus{outline:none;border-color:#e9c96a}
-button{width:100%;margin-top:22px;padding:15px;border:none;border-radius:22px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
+button{width:100%;padding:15px;border:none;border-radius:22px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
 button:hover{filter:brightness(1.08)}
 .showbtn{display:block;text-align:center;padding:19px;border-radius:26px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:17px;font-weight:800;letter-spacing:3px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif;text-decoration:none;box-shadow:0 0 30px rgba(233,201,106,.35)}
 .showbtn:hover{filter:brightness(1.08)}
-/* Зона снега над кнопкой: снежинки падают только тут и «садятся» в шапку */
-.snowzone{position:absolute;left:0;right:0;bottom:100%;height:46px;overflow:hidden;pointer-events:none;z-index:2}
-.zflake{position:absolute;top:-16px;color:#fff;opacity:0;animation:zfall var(--t) linear infinite;animation-delay:var(--o);text-shadow:0 0 6px rgba(255,255,255,.55)}
+/* Обёртка снежной кнопки: якорь для шапки и зоны снегопада */
+.snowbtn{position:relative;display:block;margin-bottom:26px}
+.snowbtn>button{margin-top:0}
+/* Снежинки падают только в узкой полосе над кнопкой и тают в шапке */
+.snowzone{position:absolute;left:0;right:0;top:-48px;height:46px;overflow:hidden;pointer-events:none;z-index:0}
+.zflake{position:absolute;top:-14px;color:#fff;opacity:0;animation:zfall var(--t) linear infinite;animation-delay:var(--o);text-shadow:0 0 6px rgba(255,255,255,.55)}
 @keyframes zfall{
   0%{transform:translate(0,0) rotate(0deg);opacity:0}
-  12%{opacity:.85}
-  75%{opacity:.6}
+  12%{opacity:.9}
+  70%{opacity:.65}
   96%{opacity:0}
-  100%{transform:translate(var(--dx),54px) rotate(50deg);opacity:0}
+  100%{transform:translate(var(--dx),58px) rotate(55deg);opacity:0}
 }
-/* Неровная снежная шапка: волнистый низ + комки */
-.snowcap{position:absolute;left:5%;right:5%;bottom:-6px;height:15px;background:#fdfdff;border-radius:12px 18px 10px 14px / 10px 14px 18px 10px;box-shadow:0 3px 10px rgba(0,0,0,.4),0 0 20px rgba(255,255,255,.22)}
-.snowcap::before{content:'';position:absolute;left:-5px;right:-5px;top:100%;height:9px;
+/* Неровная снежная шапка на верхнем крае кнопки */
+.snowcap{position:absolute;top:-9px;left:4%;right:4%;height:13px;background:#fdfdff;border-radius:8px 12px 6px 10px;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.snowcap::after{content:'';position:absolute;left:-4px;right:-4px;top:7px;height:9px;
   background:
-    radial-gradient(circle at 5px 0,#fdfdff 4.5px,transparent 5.2px) 0 0/13px 9px repeat-x,
-    radial-gradient(circle at 4px 0,#fdfdff 3.4px,transparent 4.1px) 5px 2px/19px 9px repeat-x,
-    radial-gradient(circle at 7px 0,#fdfdff 5.2px,transparent 5.9px) 11px 1px/23px 9px repeat-x;
+    radial-gradient(circle at 6px 1px,#fdfdff 5px,transparent 5.7px) 0 0/17px 9px repeat-x,
+    radial-gradient(circle at 5px 0,#fdfdff 3.6px,transparent 4.2px) 8px 3px/22px 9px repeat-x,
+    radial-gradient(circle at 8px 1px,#fdfdff 4.6px,transparent 5.3px) 3px 2px/26px 9px repeat-x;
 }
-.snowcap::after{content:'';position:absolute;top:-3px;left:12%;width:24px;height:9px;background:#fdfdff;border-radius:50% 50% 42% 42%;box-shadow:38px 3px 0 -1px #fdfdff,-16px 2px 0 -2px #fdfdff,74px 1px 0 -2px #fdfdff,112px 3px 0 -1px #fdfdff,150px 2px 0 -2px #fdfdff}
+.snowcap::before{content:'';position:absolute;top:-4px;left:8%;width:20px;height:10px;background:#fdfdff;border-radius:50% 50% 42% 42%;
+  box-shadow:36px 2px 0 -1px #fdfdff,-24px 1px 0 -2px #fdfdff,72px 3px 0 0 #fdfdff,112px 1px 0 -2px #fdfdff,148px 3px 0 -1px #fdfdff,186px 2px 0 -2px #fdfdff,224px 1px 0 -1px #fdfdff,262px 3px 0 0 #fdfdff,300px 2px 0 -2px #fdfdff}
 /* Санта пролетает один раз; картинка santa.png, чёрный фон растворяется */
-.santa{position:fixed;top:56px;left:-140px;z-index:3;width:150px;pointer-events:none;mix-blend-mode:screen;filter:drop-shadow(0 0 16px rgba(233,201,106,.55));animation:santafly 6s ease-in-out forwards}
+.santa{position:fixed;top:56px;left:-160px;z-index:3;width:170px;pointer-events:none;mix-blend-mode:screen;filter:drop-shadow(0 0 16px rgba(233,201,106,.55));animation:santafly 6s ease-in-out forwards}
 @keyframes santafly{
   0%{transform:translateX(0) translateY(0) rotate(-5deg);opacity:0}
   10%{opacity:1}
@@ -89,7 +93,7 @@ button:hover{filter:brightness(1.08)}
   <span class="count" id="count">До мероприятия · …</span>
 
   <p class="sect">АФИША</p>
-  <a class="showbtn showwrap" href="poster.html">NEW YEAR SHOW 2027<span class="snowzone"></span><span class="snowcap"></span></a>
+  <a class="showbtn snowbtn" href="poster.html">NEW YEAR SHOW 2027<span class="snowzone"></span><span class="snowcap"></span></a>
 
   <p class="sect">РЕГИСТРАЦИЯ</p>
   <div class="box" id="formBox">
@@ -97,7 +101,7 @@ button:hover{filter:brightness(1.08)}
     <input id="name" autocomplete="name">
     <label>ДАТА РОЖДЕНИЯ</label>
     <input id="birth" type="date">
-    <div class="showwrap"><button onclick="register()" style="margin-top:22px">Зарегистрироваться</button><span class="snowzone"></span><span class="snowcap"></span></div>
+    <div class="snowbtn"><button onclick="register()">Зарегистрироваться</button><span class="snowzone"></span><span class="snowcap"></span></div>
     <p class="err" id="err"></p>
   </div>
 
@@ -158,25 +162,25 @@ button:hover{filter:brightness(1.08)}
   }
 })();
 
-/* Снег только над кнопками: 8 снежинок на кнопку, тают в шапке */
+/* Снег только над кнопками: 9 снежинок на кнопку, тают в шапке */
 (function(){
   const glyphs=['❄','❅','❆','•'];
   document.querySelectorAll('.snowzone').forEach(function(z){
-    for(let i=0;i<8;i++){
+    for(let i=0;i<9;i++){
       const f=document.createElement('div');
       f.className='zflake';
       f.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
       f.style.fontSize=(5+Math.random()*9)+'px';
-      f.style.left=(8+Math.random()*84)+'%';
+      f.style.left=(6+Math.random()*88)+'%';
       f.style.setProperty('--t',(3+Math.random()*4)+'s');
       f.style.setProperty('--o',(-Math.random()*7)+'s');
-      f.style.setProperty('--dx',((Math.random()*22-11))+'px');
+      f.style.setProperty('--dx',(Math.random()*24-12)+'px');
       z.appendChild(f);
     }
   });
 })();
 
-/* Санта пролетает один раз при входе (santa.png, чёрный фон исчезает на тёмном сайте) */
+/* Санта пролетает один раз при входе (santa.png) */
 (function(){
   setTimeout(function(){
     const s=document.createElement('img');
