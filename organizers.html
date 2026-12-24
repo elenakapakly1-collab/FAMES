@@ -278,5 +278,127 @@ async function del(code){
 if(sessionStorage.getItem('fames_admin')==='1')showPanel();
 document.getElementById('pwd').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 </script>
+<!-- ═══ ОТЧЁТ ПО ОПРОСНИКУ «ОТКУДА ВЫ О НАС УЗНАЛИ» ═══ -->
+<style>
+.sr{background:rgba(20,14,7,.55);border:1px solid rgba(233,201,106,.25);border-radius:24px;padding:22px;margin:26px 0;font-family:'Montserrat',Arial,sans-serif;color:#f2e6c6}
+.sr-title{text-align:center;color:#e9c96a;font-size:15px;font-weight:800;letter-spacing:2px;margin-bottom:4px}
+.sr-total{text-align:center;color:#cbb27a;font-size:12px;letter-spacing:1px;margin-bottom:18px}
+.sr-row{margin-bottom:14px}
+.sr-top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:6px}
+.sr-label{color:#f2e6c6}
+.sr-num{color:#e9c96a;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sr-num small{color:#cbb27a;font-weight:400;font-size:11px;margin-left:5px}
+.sr-bar{height:10px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden;border:1px solid rgba(233,201,106,.18)}
+.sr-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#dcb75a,#f0d488);width:0;transition:width .6s ease}
+.sr-fill.zero{background:rgba(233,201,106,.2)}
+.sr-sub{margin:4px 0 0;padding:0;list-style:none}
+.sr-sub li{font-size:12px;color:#cbb27a;line-height:1.7;padding-left:16px;position:relative}
+.sr-sub li::before{content:'↳';position:absolute;left:0;color:#8a764d}
+.sr-foot{font-size:11px;color:#8a764d;text-align:center;margin-top:14px;letter-spacing:1px}
+.sr-err{color:#ff7b7b;font-size:13px;text-align:center;padding:10px 0}
+</style>
+
+<div class="sr">
+  <p class="sr-title">✨ ОТКУДА ВАС УЗНАЛИ?</p>
+  <p class="sr-total" id="srTotal">Загружаем…</p>
+  <div id="srRows"></div>
+  <div class="sr-sub" id="srCustom"></div>
+  <p class="sr-foot">Данные обновляются автоматически при каждой новой регистрации</p>
+</div>
+
+<script>
+(function(){
+  var fbConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
+  try{
+    if(!firebase.apps.some(function(a){return a.name==='surveyApp'})){
+      firebase.initializeApp(fbConfig,'surveyApp');
+    }
+  }catch(e){}
+
+  var LABELS={
+    friends:{name:'🤝 От друзей или знакомых'},
+    channel:{name:'📢 Из Telegram-канала'},
+    socials:{name:'📱 Из социальных сетей'},
+    other:{name:'✍️ Свой вариант'}
+  };
+  var ORDER=['friends','channel','socials','other'];
+
+  function render(rows){
+    var total=0;
+    var counts={friends:0,channel:0,socials:0,other:0,noanswer:0};
+    var custom=[];
+    rows.forEach(function(doc){
+      var d=doc.data();
+      total++;
+      var s=d.source;
+      if(s in counts)counts[s]++;
+      else counts.noanswer++;
+      if(s==='other'&&d.sourceCustom)custom.push(d.sourceCustom);
+    });
+
+    document.getElementById('srTotal').textContent='Всего ответов: '+total+(total===0?' · пока никого':'');
+
+    var host=document.getElementById('srRows');
+    host.innerHTML='';
+    ORDER.forEach(function(key){
+      var c=counts[key];
+      var pct=total?Math.round(c/total*100):0;
+      var row=document.createElement('div');
+      row.className='sr-row';
+      row.innerHTML=
+        '<div class="sr-top"><span class="sr-label">'+LABELS[key].name+'</span>'+
+        '<span class="sr-num">'+c+'<small>· '+pct+'%</small></span></div>'+
+        '<div class="sr-bar"><div class="sr-fill'+(c?'':' zero')+'"></div></div>';
+      host.appendChild(row);
+      requestAnimationFrame(function(){
+        row.querySelector('.sr-fill').style.width=(c?pct:0)+'%';
+      });
+      if(key==='other'&&custom.length){
+        var ul=document.getElementById('srCustom');
+        ul.innerHTML='';
+        custom.slice(0,10).forEach(function(txt){
+          var li=document.createElement('li');
+          li.textContent=txt;
+          ul.appendChild(li);
+        });
+        if(custom.length>10){
+          var li=document.createElement('li');
+          li.textContent='…и ещё '+(custom.length-10);
+          ul.appendChild(li);
+        }
+      }
+    });
+
+    if(counts.noanswer){
+      var row=document.createElement('div');
+      row.className='sr-row';
+      row.innerHTML=
+        '<div class="sr-top"><span class="sr-label" style="color:#8a764d">•· Регистрация без ответа</span>'+
+        '<span class="sr-num" style="color:#8a764d">'+counts.noanswer+'<small>· '+(total?Math.round(counts.noanswer/total*100):0)+'%</small></span></div>'+
+        '<div class="sr-bar"><div class="sr-fill zero"></div></div>';
+      host.appendChild(row);
+      requestAnimationFrame(function(){
+        row.querySelector('.sr-fill').style.width=(total?Math.round(counts.noanswer/total*100):0)+'%';
+      });
+    }
+  }
+
+  function start(){
+    try{
+      firebase.app('surveyApp').firestore().collection('guests').onSnapshot(
+        function(snap){render(snap.docs)},
+        function(err){
+          document.getElementById('srTotal').textContent='';
+          document.getElementById('srRows').innerHTML='<p class="sr-err">Нет доступа к базе. Проверьте правила Firestore — чтение коллекции guests должно быть разрешено</p>';
+        }
+      );
+    }catch(e){
+      document.getElementById('srRows').innerHTML='<p class="sr-err">Не удалось подключиться к базе: '+e.message+'</p>';
+    }
+  }
+  start();
+})();
+</script>
+<!-- ═══ КОНЕЦ ОТЧЁТА ═══ -->
 </body>
 </html>
