@@ -10,7 +10,9 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;padding:40px 16px 40px;overflow-x:hidden}
-#sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+/* Звёздное небо: одно — для отчёта, второе — внутри шторки входа */
+.starfield{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#gatesky{position:absolute;inset:0}
 .star{position:absolute;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o)}
 @keyframes twinkle{0%,100%{opacity:var(--min);transform:scale(.6)}50%{opacity:var(--max);transform:scale(1.2)}}
 .sparkle{position:absolute;pointer-events:none;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o);opacity:var(--min)}
@@ -18,14 +20,13 @@ body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#12
 .sparkle::before{width:100%;height:2px;border-radius:2px}
 .sparkle::after{width:2px;height:100%;border-radius:2px}
 .wrap{position:relative;z-index:1;max-width:900px;margin:0 auto}
-/* ── Бренд-шапка как на «Сотрудниках» ── */
+/* ── Шторка входа: закрывает ВЕСЬ экран, отчёт под ней не виден ── */
+#gate{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:60px 16px 40px}
 .brandwrap{text-align:center;margin-bottom:26px;position:relative}
 .brandplus{position:absolute;top:-14px;left:calc(50% - 74px);color:#e9c96a;font-size:15px;font-weight:700;animation:twinkle 3s ease-in-out infinite}
 h1.brand{color:#e9c96a;letter-spacing:14px;font-weight:800;font-size:44px;text-indent:14px}
 .brandsub{color:#cbb27a;letter-spacing:9px;font-size:14px;font-weight:600;margin-top:6px;text-indent:9px}
-/* ── Рамка входа ── */
-#gate{min-height:70vh;display:flex;flex-direction:column;justify-content:center}
-.gatebox{border:1px solid rgba(233,201,106,.28);border-radius:30px;padding:30px 26px;max-width:520px;width:100%;margin:0 auto;background:rgba(0,0,0,.15)}
+.gatebox{border:1px solid rgba(233,201,106,.28);border-radius:30px;padding:30px 26px;max-width:520px;width:100%;background:rgba(0,0,0,.15)}
 .gatebox label{display:block;font-size:12px;letter-spacing:4px;color:#cbb27a;margin:20px 0 8px}
 .gatebox label:first-child{margin-top:0}
 .gatebox input{width:100%;padding:16px;border-radius:20px;border:1px solid rgba(233,201,106,.14);background:rgba(5,3,1,.85);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
@@ -34,7 +35,7 @@ h1.brand{color:#e9c96a;letter-spacing:14px;font-weight:800;font-size:44px;text-i
 .gatebox button:hover{filter:brightness(1.06)}
 .gerr{color:#ff7b7b;font-size:13px;margin-top:12px;text-align:center;min-height:16px}
 .hidden{display:none}
-/* ── Сводка опросника (компактная, в самом верху) ── */
+/* ── Сводка опросника ── */
 .sr{background:rgba(20,14,7,.55);border:1px solid rgba(233,201,106,.25);border-radius:20px;margin:0 0 20px;color:#f2e6c6;overflow:hidden}
 .sr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
 .sr-head:hover{background:rgba(233,201,106,.05)}
@@ -81,16 +82,17 @@ tr:hover td{background:rgba(233,201,106,.04)}
 </style>
 </head>
 <body>
-<div id="sky"></div>
+<div class="starfield" id="sky"></div>
 
-<!-- Экран входа: как на «Сотрудниках» — FAMES, подпись, рамка с логином и паролем -->
+<!-- Шторка входа: непрозрачная, на весь экран. Отчёт под ней не виден -->
 <div id="gate">
-  <div class="brandwrap">
+  <div class="starfield" id="gatesky"></div>
+  <div class="brandwrap" style="position:relative;z-index:2">
     <span class="brandplus">+</span>
     <h1 class="brand">FAMES</h1>
     <p class="brandsub">ОРГАНИЗАТОРАМ</p>
   </div>
-  <div class="gatebox">
+  <div class="gatebox" style="position:relative;z-index:2">
     <label>ЛОГИН</label>
     <input id="login" autocomplete="off">
     <label>ПАРОЛЬ</label>
@@ -144,9 +146,8 @@ tr:hover td{background:rgba(233,201,106,.04)}
 </div>
 
 <script>
-/* Звёздное небо с точками и крестиками — как на «Сотрудниках» */
-(function(){
-  const sky=document.getElementById('sky');
+/* Генератор звёзд и крестиков: наполняет и шторку входа, и фон отчёта */
+function makeStars(container){
   const colors=['255,255,255','255,255,255','233,201,106','240,212,136','200,220,255'];
   for(let i=0;i<170;i++){
     const s=document.createElement('div');
@@ -165,7 +166,7 @@ tr:hover td{background:rgba(233,201,106,.04)}
     s.style.setProperty('--o',(-Math.random()*8)+'s');
     s.style.setProperty('--min',min);
     s.style.setProperty('--max',max);
-    sky.appendChild(s);
+    container.appendChild(s);
   }
   for(let i=0;i<12;i++){
     const s=document.createElement('div');
@@ -178,9 +179,11 @@ tr:hover td{background:rgba(233,201,106,.04)}
     s.style.setProperty('--d',(1.5+Math.random()*4)+'s');
     s.style.setProperty('--o',(-Math.random()*8)+'s');
     s.style.setProperty('--min',.15);
-    sky.appendChild(s);
+    container.appendChild(s);
   }
-})();
+}
+makeStars(document.getElementById('sky'));
+makeStars(document.getElementById('gatesky'));
 
 const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
 firebase.initializeApp(firebaseConfig);
@@ -196,7 +199,8 @@ function unlock(){
   const p=document.getElementById('pwd').value;
   if(l===ADMIN_LOGIN&&p===ADMIN_PASSWORD){
     sessionStorage.setItem('fames_org','1');
-    document.getElementById('gate').classList.add('hidden');
+    const gate=document.getElementById('gate');
+    gate.remove();
     document.getElementById('content').classList.remove('hidden');
     window.scrollTo(0,0);
     startListeners();
@@ -207,7 +211,7 @@ function unlock(){
 }
 document.getElementById('pwd').addEventListener('keydown',function(e){if(e.key==='Enter')unlock()});
 if(sessionStorage.getItem('fames_org')==='1'){
-  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('gate').remove();
   document.getElementById('content').classList.remove('hidden');
   startListeners();
 }
