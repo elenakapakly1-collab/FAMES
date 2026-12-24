@@ -17,30 +17,12 @@ body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#12
 .sparkle::before,.sparkle::after{content:'';position:absolute;left:50%;top:50%;background:#fff;transform:translate(-50%,-50%)}
 .sparkle::before{width:100%;height:2px;border-radius:2px}
 .sparkle::after{width:2px;height:100%;border-radius:2px}
-/* Снегопад */
-.snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
-.flake{position:absolute;top:-24px;color:#fff;opacity:.5;animation:fall var(--t) linear infinite;animation-delay:var(--o);text-shadow:0 0 6px rgba(255,255,255,.6)}
-@keyframes flakefall{to{transform:translateY(110vh) translateX(var(--dx)) rotate(360deg)}}
-.flake{animation-name:flakefall}
-/* Летающий Санта — один раз */
-.santa{position:fixed;top:70px;left:-90px;z-index:3;font-size:54px;pointer-events:none;filter:drop-shadow(0 0 14px rgba(233,201,106,.5));animation:santafly 5s ease-in-out forwards}
-.santa .sleigh{display:inline-block;animation:bob .5s ease-in-out infinite alternate}
-@keyframes santafly{
-  0%{transform:translateX(0) translateY(0) rotate(-4deg);opacity:0}
-  8%{opacity:1}
-  30%{transform:translateX(32vw) translateY(-14px) rotate(3deg)}
-  55%{transform:translateX(58vw) translateY(8px) rotate(-3deg)}
-  80%{transform:translateX(85vw) translateY(-10px) rotate(3deg)}
-  92%{opacity:1}
-  100%{transform:translateX(115vw) translateY(0) rotate(0deg);opacity:0}
-}
-@keyframes bob{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
 .card{position:relative;z-index:1;width:100%;max-width:440px}
 .logo{display:block;margin:0 auto 18px;width:120px;height:120px;object-fit:cover;border-radius:14px;box-shadow:0 0 40px rgba(233,201,106,.25)}
 h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size:40px;cursor:default;-webkit-tap-highlight-color:transparent}
 .sub{text-align:center;color:#cbb27a;letter-spacing:6px;font-size:16px;font-weight:700;margin:8px 0 6px}
 .stars{text-align:center;color:#e9c96a;letter-spacing:8px;font-size:14px;margin-bottom:22px}
-.count{display:block;width:max-content;max-width:100%;margin:0 auto 26px;padding:10px 26px;border:1px solid rgba(233,201,106,.4);border-radius:999px;color:#e9c96a;font-size:14px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.count{display:block;width:max-content;max-width:100%;margin:0 auto 30px;padding:10px 26px;border:1px solid rgba(233,201,106,.4);border-radius:999px;color:#e9c96a;font-size:14px;letter-spacing:1px;font-variant-numeric:tabular-nums}
 .count.today{background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-weight:700;animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .sect{color:#cbb27a;letter-spacing:5px;font-size:12px;text-align:center;margin:0 0 14px}
@@ -49,19 +31,40 @@ label{display:block;font-size:11px;letter-spacing:3px;color:#cbb27a;margin:16px 
 label:first-child{margin-top:0}
 input{width:100%;padding:13px;border-radius:18px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.5);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
 input:focus{outline:none;border-color:#e9c96a}
-/* Снежная шапка на кнопках */
-button,.showbtn{position:relative;overflow:visible}
-button::before,.showbtn::before{
-  content:'';position:absolute;top:-3px;left:12%;right:12%;height:10px;
-  border-radius:10px 10px 4px 4px;
-  background:linear-gradient(180deg,#ffffff 0%,#f6f8ff 55%,rgba(246,248,255,.55) 100%);
-  box-shadow:0 2px 6px rgba(0,0,0,.25);
-  pointer-events:none;
-}
 button{width:100%;margin-top:22px;padding:15px;border:none;border-radius:22px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
 button:hover{filter:brightness(1.08)}
-.showbtn{display:block;text-align:center;margin-bottom:26px;padding:19px;border-radius:26px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:17px;font-weight:800;letter-spacing:3px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif;text-decoration:none;box-shadow:0 0 30px rgba(233,201,106,.35)}
+.showbtn{display:block;text-align:center;padding:19px;border-radius:26px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:17px;font-weight:800;letter-spacing:3px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif;text-decoration:none;box-shadow:0 0 30px rgba(233,201,106,.35)}
 .showbtn:hover{filter:brightness(1.08)}
+/* Зона снега над кнопкой: снежинки падают только тут и «садятся» в шапку */
+.snowzone{position:absolute;left:0;right:0;bottom:100%;height:46px;overflow:hidden;pointer-events:none;z-index:2}
+.zflake{position:absolute;top:-16px;color:#fff;opacity:0;animation:zfall var(--t) linear infinite;animation-delay:var(--o);text-shadow:0 0 6px rgba(255,255,255,.55)}
+@keyframes zfall{
+  0%{transform:translate(0,0) rotate(0deg);opacity:0}
+  12%{opacity:.85}
+  75%{opacity:.6}
+  96%{opacity:0}
+  100%{transform:translate(var(--dx),54px) rotate(50deg);opacity:0}
+}
+/* Неровная снежная шапка: волнистый низ + комки */
+.snowcap{position:absolute;left:5%;right:5%;bottom:-6px;height:15px;background:#fdfdff;border-radius:12px 18px 10px 14px / 10px 14px 18px 10px;box-shadow:0 3px 10px rgba(0,0,0,.4),0 0 20px rgba(255,255,255,.22)}
+.snowcap::before{content:'';position:absolute;left:-5px;right:-5px;top:100%;height:9px;
+  background:
+    radial-gradient(circle at 5px 0,#fdfdff 4.5px,transparent 5.2px) 0 0/13px 9px repeat-x,
+    radial-gradient(circle at 4px 0,#fdfdff 3.4px,transparent 4.1px) 5px 2px/19px 9px repeat-x,
+    radial-gradient(circle at 7px 0,#fdfdff 5.2px,transparent 5.9px) 11px 1px/23px 9px repeat-x;
+}
+.snowcap::after{content:'';position:absolute;top:-3px;left:12%;width:24px;height:9px;background:#fdfdff;border-radius:50% 50% 42% 42%;box-shadow:38px 3px 0 -1px #fdfdff,-16px 2px 0 -2px #fdfdff,74px 1px 0 -2px #fdfdff,112px 3px 0 -1px #fdfdff,150px 2px 0 -2px #fdfdff}
+/* Санта пролетает один раз; картинка santa.png, чёрный фон растворяется */
+.santa{position:fixed;top:56px;left:-140px;z-index:3;width:150px;pointer-events:none;mix-blend-mode:screen;filter:drop-shadow(0 0 16px rgba(233,201,106,.55));animation:santafly 6s ease-in-out forwards}
+@keyframes santafly{
+  0%{transform:translateX(0) translateY(0) rotate(-5deg);opacity:0}
+  10%{opacity:1}
+  30%{transform:translateX(34vw) translateY(-16px) rotate(4deg)}
+  55%{transform:translateX(60vw) translateY(10px) rotate(-4deg)}
+  80%{transform:translateX(86vw) translateY(-12px) rotate(4deg)}
+  94%{opacity:1}
+  100%{transform:translateX(125vw) translateY(0) rotate(0);opacity:0}
+}
 .err{color:#ff7b7b;text-align:center;margin-top:12px;font-size:14px;min-height:18px}
 .hidden{display:none}
 .code{font-size:30px;color:#e9c96a;letter-spacing:3px;text-align:center;margin:10px 0;font-weight:800}
@@ -78,7 +81,6 @@ button:hover{filter:brightness(1.08)}
 </head>
 <body>
 <div id="sky"></div>
-<div class="snow" id="snow"></div>
 <div class="card">
   <img src="logo.jpg" alt="FAMES" class="logo" onerror="this.style.display='none'">
   <h1 id="brand" title="">FAMES</h1>
@@ -87,7 +89,7 @@ button:hover{filter:brightness(1.08)}
   <span class="count" id="count">До мероприятия · …</span>
 
   <p class="sect">АФИША</p>
-  <a class="showbtn" href="poster.html">NEW YEAR SHOW 2027</a>
+  <a class="showbtn showwrap" href="poster.html">NEW YEAR SHOW 2027<span class="snowzone"></span><span class="snowcap"></span></a>
 
   <p class="sect">РЕГИСТРАЦИЯ</p>
   <div class="box" id="formBox">
@@ -95,7 +97,7 @@ button:hover{filter:brightness(1.08)}
     <input id="name" autocomplete="name">
     <label>ДАТА РОЖДЕНИЯ</label>
     <input id="birth" type="date">
-    <button onclick="register()">Зарегистрироваться</button>
+    <div class="showwrap"><button onclick="register()" style="margin-top:22px">Зарегистрироваться</button><span class="snowzone"></span><span class="snowcap"></span></div>
     <p class="err" id="err"></p>
   </div>
 
@@ -156,34 +158,35 @@ button:hover{filter:brightness(1.08)}
   }
 })();
 
-/* Снегопад: 30 тихих снежинок */
+/* Снег только над кнопками: 8 снежинок на кнопку, тают в шапке */
 (function(){
-  const snow=document.getElementById('snow');
-  const flakes=['❄','❅','❆','•'];
-  for(let i=0;i<30;i++){
-    const f=document.createElement('div');
-    f.className='flake';
-    f.textContent=flakes[Math.floor(Math.random()*flakes.length)];
-    const size=6+Math.random()*12;
-    f.style.fontSize=size+'px';
-    f.style.left=Math.random()*100+'%';
-    f.style.opacity=(0.15+Math.random()*0.4).toFixed(2);
-    f.style.setProperty('--t',(9+Math.random()*12)+'s');
-    f.style.setProperty('--o',(-Math.random()*18)+'s');
-    f.style.setProperty('--dx',((Math.random()*120-60))+'px');
-    snow.appendChild(f);
-  }
+  const glyphs=['❄','❅','❆','•'];
+  document.querySelectorAll('.snowzone').forEach(function(z){
+    for(let i=0;i<8;i++){
+      const f=document.createElement('div');
+      f.className='zflake';
+      f.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+      f.style.fontSize=(5+Math.random()*9)+'px';
+      f.style.left=(8+Math.random()*84)+'%';
+      f.style.setProperty('--t',(3+Math.random()*4)+'s');
+      f.style.setProperty('--o',(-Math.random()*7)+'s');
+      f.style.setProperty('--dx',((Math.random()*22-11))+'px');
+      z.appendChild(f);
+    }
+  });
 })();
 
-/* Санта пролетает один раз при входе */
+/* Санта пролетает один раз при входе (santa.png, чёрный фон исчезает на тёмном сайте) */
 (function(){
   setTimeout(function(){
-    const s=document.createElement('div');
+    const s=document.createElement('img');
     s.className='santa';
-    s.innerHTML='<span class="sleigh">🎅🛷</span>';
+    s.alt='';
+    s.src='santa.png';
+    s.onerror=function(){s.remove()};
     document.body.appendChild(s);
-    setTimeout(function(){s.remove()},5200);
-  },1000);
+    setTimeout(function(){s.remove()},6200);
+  },900);
 })();
 
 const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
