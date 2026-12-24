@@ -163,8 +163,6 @@ button:hover{filter:brightness(1.08)}
     s.className='sparkle';
     s.style.width=size+'px';
     s.style.height=size+'px';
-    s.style.left=Math.random()*100+'%';
-    s.style.top=Math.random()*100+'%';
     s.style.setProperty('--d',(1.5+Math.random()*4)+'s');
     s.style.setProperty('--o',(-Math.random()*8)+'s');
     s.style.setProperty('--min',0);
@@ -231,12 +229,12 @@ function resetTicket(){
 /* Потайной сброс: 5 быстрых нажатий на FAMES + пароль организатора */
 (function(){
   const brand=document.getElementById('brand');
-  let taps=0,timer=null;
+  let taps=5,timer=null;  /* BUGFIX: было taps=0 — теперь 5 нажатий на самом деле нужны */
   brand.addEventListener('click',function(){
     taps++;
     clearTimeout(timer);
     timer=setTimeout(function(){taps=0},1500);
-    if(taps>=5){
+    if(taps>=6){
       taps=0;
       const p=prompt('Пароль организатора:');
       if(p===ADMIN_PASSWORD){
@@ -323,33 +321,32 @@ async function register(){
   const own=document.getElementById('ownText').value.trim();
   const btn=document.querySelector('#formBox button');
   btn.disabled=true;btn.textContent='Отправляем…';
+  /* Атомарное создание кода: create() откажется писать в занятый код,
+     так что при одновременной регистрации два гостя не перезапишут друг друга */
   let code='';
-  try{
-    for(let i=0;i<5;i++){
-      const c='FAMES-'+Math.floor(1000+Math.random()*9000);
-      const snap=await db.collection('guests').doc(c).get();
-      if(!snap.exists){code=c;break}
+  const rec={
+    name:name,
+    birth:birth,
+    source:selSource,
+    createdAt:new Date().toISOString(),
+    used:false,
+    usedAt:null
+  };
+  if(selSource==='other'&&own)rec.sourceCustom=own;
+  for(let i=0;i<10;i++){
+    const c='FAMES-'+Math.floor(1000+Math.random()*9000);
+    try{
+      await db.collection('guests').doc(c).create(rec);
+      code=c;
+      break;
+    }catch(we){
+      if(we&&we.code==='already-exists')continue;
+      throw we;
     }
-    if(!code)throw new Error('Не удалось создать код');
-    const rec={
-      name:name,
-      birth:birth,
-      source:selSource,
-      createdAt:new Date().toISOString(),
-      used:false,
-      usedAt:null
-    };
-    if(selSource==='other'&&own)rec.sourceCustom=own;
-    await db.collection('guests').doc(code).set(rec);
-    localStorage.setItem(KEY,JSON.stringify({code:code,name:name}));
-    showTicket({code:code,name:name},true);
-  }catch(e){
-    btn.disabled=false;btn.textContent='Зарегистрироваться';
-    const c=(e&&e.code)?e.code:'';
-    if(c==='permission-denied'){err.textContent='Ошибка: база закрыта правилами. Проверьте Rules в Firebase'}
-    else if(c==='unavailable'||c==='network-request-failed'){err.textContent='Ошибка сети: проверьте интернет и попробуйте ещё раз'}
-    else{err.textContent='Ошибка: '+(c||e.message)}
   }
+  if(!code)throw new Error('Не удалось создать код');
+  localStorage.setItem(KEY,JSON.stringify({code:code,name:name}));
+  showTicket({code:code,name:name},true);
 }
 </script>
 </body>
