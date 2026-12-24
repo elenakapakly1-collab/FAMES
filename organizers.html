@@ -9,396 +9,330 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;padding:40px 16px;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;padding:30px 16px 40px;overflow-x:hidden}
 #sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .star{position:absolute;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o)}
 @keyframes twinkle{0%,100%{opacity:var(--min);transform:scale(.6)}50%{opacity:var(--max);transform:scale(1.2)}}
-.sparkle{position:absolute;pointer-events:none;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--o);opacity:var(--min)}
-.sparkle::before,.sparkle::after{content:'';position:absolute;left:50%;top:50%;background:#fff;transform:translate(-50%,-50%)}
-.sparkle::before{width:100%;height:2px;border-radius:2px}
-.sparkle::after{width:2px;height:100%;border-radius:2px}
-.card{position:relative;z-index:1;max-width:960px;margin:0 auto}
-.logo{display:block;margin:0 auto 18px;width:120px;height:120px;object-fit:cover;border-radius:10px;box-shadow:0 0 40px rgba(233,201,106,.25)}
-h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size:42px}
-.sub{text-align:center;color:#cbb27a;letter-spacing:6px;font-size:13px;font-weight:500;margin:8px 0 30px}
-.box{background:rgba(20,14,7,.6);border:1px solid rgba(233,201,106,.25);border-radius:20px;padding:28px;backdrop-filter:blur(4px)}
-.gate{max-width:420px;margin:0 auto}
-label{display:block;font-size:11px;letter-spacing:3px;color:#cbb27a;margin:16px 0 8px}
-input{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.45);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
-input:focus{outline:none;border-color:#e9c96a}
-button{padding:13px 20px;border:none;border-radius:12px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
-button:hover{filter:brightness(1.08)}
-.big{width:100%;margin-top:22px}
-.small{padding:9px 16px;font-size:12px}
-.err{color:#ff7b7b;text-align:center;margin-top:12px;font-size:14px;min-height:18px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.flake{position:absolute;top:-20px;color:#fff;opacity:0;animation:flakefall var(--t) linear infinite;animation-delay:var(--o)}
+@keyframes flakefall{
+  0%{transform:translate(0,0) rotate(0deg);opacity:0}
+  10%{opacity:var(--peak)}
+  85%{opacity:var(--peak)}
+  100%{transform:translate(var(--dx),105vh) rotate(120deg);opacity:0}
+}
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto}
+h1{text-align:center;color:#e9c96a;letter-spacing:8px;font-weight:800;font-size:28px;margin-bottom:6px}
+.sub{text-align:center;color:#cbb27a;letter-spacing:4px;font-size:12px;margin-bottom:24px}
+/* Пароль-шторка */
+#gate{position:fixed;inset:0;z-index:50;background:rgba(11,8,5,.97);display:flex;align-items:center;justify-content:center;padding:20px}
+.gatebox{background:rgba(20,14,7,.8);border:1px solid rgba(233,201,106,.3);border-radius:24px;padding:30px;max-width:360px;width:100%;text-align:center}
+.gatebox h2{color:#e9c96a;font-size:15px;letter-spacing:3px;margin-bottom:18px;font-weight:800}
+.gatebox input{width:100%;padding:13px;border-radius:18px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.5);color:#f2e6c6;font-size:16px;text-align:center;font-family:'Montserrat',Arial,sans-serif}
+.gatebox input:focus{outline:none;border-color:#e9c96a}
+.gatebox button{width:100%;margin-top:14px;padding:13px;border:none;border-radius:20px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
+.gerr{color:#ff7b7b;font-size:12px;margin-top:10px;min-height:16px}
 .hidden{display:none}
-.counters{display:flex;gap:14px;flex-wrap:wrap;margin:26px 0;justify-content:center}
-.cnt{flex:1;min-width:150px;background:rgba(20,14,7,.6);border:1px solid rgba(233,201,106,.25);border-radius:16px;padding:18px;text-align:center;backdrop-filter:blur(4px)}
-.cnt .num{font-size:32px;color:#e9c96a;font-weight:800}
-.cnt .lbl{font-size:10px;letter-spacing:2px;color:#cbb27a;margin-top:6px}
-.tools{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:20px}
-.upd{font-size:11px;color:#8a764d;letter-spacing:1px}
-.search{position:relative;margin-bottom:10px}
-.search input{padding-left:40px;letter-spacing:1px}
-.search .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#8a764d;font-size:16px;pointer-events:none}
-.found{font-size:12px;color:#8a764d;text-align:center;margin-bottom:10px;min-height:16px}
-.filters{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
-.chip{padding:8px 18px;border-radius:999px;border:1px solid rgba(233,201,106,.35);background:transparent;color:#cbb27a;font-size:12px;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
-.chip.on{background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;border-color:transparent;font-weight:700}
-.chart{background:rgba(20,14,7,.6);border:1px solid rgba(233,201,106,.25);border-radius:20px;padding:22px 22px 14px;margin-bottom:20px;backdrop-filter:blur(4px)}
-.chart h3{color:#cbb27a;font-size:11px;letter-spacing:3px;text-align:center;margin-bottom:16px;font-weight:700}
-.bars{display:flex;gap:6px;align-items:flex-end;height:110px}
-.bar-w{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-.bar{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#f0d488,#a8842e);min-height:2px}
-.bar-l{font-size:9px;color:#8a764d;margin-top:6px;white-space:nowrap}
-.bar-n{font-size:11px;color:#e9c96a;font-weight:700;margin-top:2px}
-.tablewrap{overflow-x:auto;padding:12px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{color:#cbb27a;font-size:10px;letter-spacing:2px;text-align:left;padding:10px 10px;border-bottom:1px solid rgba(233,201,106,.35)}
-td{padding:11px 10px;border-bottom:1px solid rgba(233,201,106,.12)}
-.del{background:none;color:#ff7b7b;border:1px solid rgba(255,123,123,.4);padding:6px 12px;font-size:12px}
-.del:hover{background:rgba(255,123,123,.12)}
-.st-on{color:#8fdc9a}.st-wait{color:#cbb27a}
-.code-cell{color:#e9c96a;font-weight:700;letter-spacing:1px}
+/* ── Сводка опросника (компактная, в самом верху) ── */
+.sr{background:rgba(20,14,7,.55);border:1px solid rgba(233,201,106,.25);border-radius:20px;margin:0 0 20px;color:#f2e6c6;overflow:hidden}
+.sr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.sr-head:hover{background:rgba(233,201,106,.05)}
+.sr-title{color:#e9c96a;font-size:13px;font-weight:800;letter-spacing:2px;white-space:nowrap}
+.sr-total{color:#cbb27a;font-size:11px;letter-spacing:1px;margin-left:10px;white-space:nowrap}
+.sr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:0 18px 14px}
+.sr-chip{flex:1 1 100px;min-width:96px;background:rgba(0,0,0,.4);border:1px solid rgba(233,201,106,.22);border-radius:14px;padding:9px 12px;text-align:center}
+.sr-chip .ic{font-size:16px;display:block;margin-bottom:3px}
+.sr-chip .num{color:#e9c96a;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;display:block;line-height:1.1}
+.sr-chip .pct{color:#cbb27a;font-size:11px;display:block}
+.sr-toggle{flex-shrink:0;color:#cbb27a;font-size:11px;letter-spacing:1px;border:1px solid rgba(233,201,106,.35);border-radius:12px;padding:7px 12px;white-space:nowrap;transition:transform .2s}
+.sr.open .sr-toggle{transform:rotate(180deg)}
+.sr-body{display:none;padding:4px 18px 16px;border-top:1px solid rgba(233,201,106,.18)}
+.sr.open .sr-body{display:block}
+.sr-row{margin-bottom:12px}
+.sr-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:5px}
+.sr-label{color:#f2e6c6}
+.sr-num{color:#e9c96a;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sr-num small{color:#cbb27a;font-weight:400;font-size:10px;margin-left:5px}
+.sr-bar{height:9px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden;border:1px solid rgba(233,201,106,.18)}
+.sr-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#dcb75a,#f0d488);width:0;transition:width .6s ease}
+.sr-fill.zero{background:rgba(233,201,106,.2)}
+.sr-sub{margin:6px 0 0;padding:0;list-style:none}
+.sr-sub li{font-size:12px;color:#cbb27a;line-height:1.7;padding-left:16px;position:relative}
+.sr-sub li::before{content:'↳';position:absolute;left:0;color:#8a764d}
+.sr-err{color:#ff7b7b;font-size:13px;padding:8px 0}
+/* ── Статистика гостей ── */
+.statrow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.stat{flex:1 1 140px;background:rgba(20,14,7,.55);border:1px solid rgba(233,201,106,.25);border-radius:18px;padding:14px;text-align:center}
+.stat .n{color:#e9c96a;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;display:block}
+.stat .t{color:#cbb27a;font-size:11px;letter-spacing:1px;display:block;margin-top:4px}
+/* ── Таблица гостей ── */
+.sect{color:#cbb27a;letter-spacing:4px;font-size:12px;text-align:center;margin:0 0 12px}
+.tblbox{background:rgba(20,14,7,.55);border:1px solid rgba(233,201,106,.25);border-radius:20px;overflow:hidden;margin-bottom:26px}
+.tblscroll{max-height:60vh;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:#241a08;color:#e9c96a;letter-spacing:1px;font-size:11px;padding:12px 10px;text-align:left;border-bottom:1px solid rgba(233,201,106,.3)}
+td{padding:10px;border-bottom:1px solid rgba(233,201,106,.12);vertical-align:top}
+tr:hover td{background:rgba(233,201,106,.04)}
+.tcode{color:#e9c96a;font-weight:700;white-space:nowrap}
+.tok{color:#8fdc9a}.twait{color:#cbb27a}
+.tdim{color:#8a764d;font-size:11px;white-space:nowrap}
+.nodata{color:#8a764d;font-size:13px;text-align:center;padding:24px 10px}
+.back{display:block;text-align:center;margin:8px 0 20px;color:#cbb27a;text-decoration:none;letter-spacing:3px;font-size:12px;border-bottom:1px solid rgba(233,201,106,.3);padding-bottom:2px;width:max-content;margin-left:auto;margin-right:auto}
 </style>
 </head>
 <body>
 <div id="sky"></div>
-<div class="card">
-  <img src="logo.png" alt="FAMES" class="logo" onerror="this.style.display='none'">
-  <h1>FAMES</h1>
-  <p class="sub">ПАНЕЛЬ ОРГАНИЗАТОРА</p>
+<div id="snow"></div>
 
-  <div class="box gate" id="gate">
-    <label>ЛОГИН</label>
-    <input id="login" autocomplete="username">
-    <label>ПАРОЛЬ</label>
-    <input type="password" id="pwd" autocomplete="current-password">
-    <button class="big" onclick="login()">Войти</button>
-    <p class="err" id="gerr"></p>
-  </div>
-
-  <div class="hidden" id="panel">
-    <div class="counters">
-      <div class="cnt"><div class="num" id="cTotal">0</div><div class="lbl">ВСЕГО ГОСТЕЙ</div></div>
-      <div class="cnt"><div class="num" id="cOn">0</div><div class="lbl">ОТМЕЧЕНО НА ВХОДЕ</div></div>
-      <div class="cnt"><div class="num" id="cWait">0</div><div class="lbl">ОЖИДАЮТ ВХОДА</div></div>
-    </div>
-
-    <div class="chart">
-      <h3>РЕГИСТРАЦИИ ПО ДНЯМ</h3>
-      <div class="bars" id="chart"></div>
-    </div>
-
-    <div class="tools">
-      <button class="small" onclick="exportCsv()">Скачать список (Excel)</button>
-      <button class="small" onclick="refresh()">Обновить</button>
-      <button class="small" onclick="logout()">Выйти</button>
-      <span class="upd" id="updTime"></span>
-    </div>
-
-    <div class="search">
-      <span class="ico">⌕</span>
-      <input id="search" placeholder="Поиск по имени или коду…" oninput="searchQ=this.value;renderRows()">
-    </div>
-
-    <div class="filters">
-      <button class="chip on" onclick="setFilter(this,'all')">ВСЕ</button>
-      <button class="chip" onclick="setFilter(this,'wait')">ОЖИДАЮТ</button>
-      <button class="chip" onclick="setFilter(this,'used')">ОТМЕЧЕНЫ</button>
-    </div>
-
-    <p class="found" id="found"></p>
-
-    <div class="box tablewrap">
-      <table>
-        <thead><tr><th>КОД</th><th>ИМЯ</th><th>КОНТАКТ</th><th>ДАТА РЕГИСТРАЦИИ</th><th>СТАТУС</th><th></th></tr></thead>
-        <tbody id="rows"><tr><td colspan="6" style="text-align:center;color:#cbb27a">Загрузка…</td></tr></tbody>
-      </table>
-    </div>
+<!-- Пароль-шторка: содержание не видно, пока не введён пароль организатора -->
+<div id="gate">
+  <div class="gatebox">
+    <h2>ДОСТУП ОРГАНИЗАТОРА</h2>
+    <input id="pwd" type="password" placeholder="Пароль" autocomplete="off">
+    <button onclick="unlock()">ВОЙТИ</button>
+    <p class="gerr" id="gerr"></p>
   </div>
 </div>
+
+<div class="wrap hidden" id="content">
+  <h1>FAMES · ОРГАНИЗАТОРАМ</h1>
+  <p class="sub">NEW YEAR SHOW 2027</p>
+
+  <!-- ═══ СВОДКА ОПРОСНИКА «ОТКУДА ВАС УЗНАЛИ» — наверху, до таблиц ═══ -->
+  <div class="sr" id="srBox" onclick="document.getElementById('srBox').classList.toggle('open')">
+    <div class="sr-head">
+      <div>
+        <span class="sr-title">✨ ОТКУДА ВАС УЗНАЛИ?</span>
+        <span class="sr-total" id="srTotal">…</span>
+      </div>
+      <span class="sr-toggle">ПОДРОБНЕЕ ▾</span>
+    </div>
+    <div class="sr-chips" id="srChips"></div>
+    <div class="sr-body">
+      <div id="srRows"></div>
+      <ul class="sr-sub" id="srCustom"></ul>
+    </div>
+  </div>
+
+  <!-- ═══ СТАТИСТИКА ГОСТЕЙ ═══ -->
+  <div class="statrow" id="statrow"></div>
+
+  <!-- ═══ ЖИВОЙ СПИСОК ГОСТЕЙ ═══ -->
+  <p class="sect">СПИСОК ГОСТЕЙ · ОБНОВЛЯЕТСЯ В РЕАЛЬНОМ ВРЕМЕНИ</p>
+  <div class="tblbox">
+    <div class="tblscroll">
+      <table>
+        <thead>
+          <tr><th>ФИО</th><th>КОД</th><th>ОТКУДА УЗНАЛИ</th><th>СТАТУС</th><th>РЕГИСТРАЦИЯ</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <p class="nodata" id="nodata">Пока никого…</p>
+    </div>
+  </div>
+
+  <a class="back" href="index.html">← НА ГЛАВНУЮ</a>
+</div>
+
 <script>
-/* Звёздное небо — притушенная версия: 150 звёзд + 8 искристых */
+/* Звёзды и снег — как на главной */
 (function(){
   const sky=document.getElementById('sky');
   const colors=['255,255,255','255,255,255','233,201,106','240,212,136','200,220,255'];
-  for(let i=0;i<150;i++){
+  for(let i=0;i<140;i++){
     const s=document.createElement('div');
-    const roll=Math.random();
-    let size,min,max;
-    if(roll<0.5){size=1+Math.random();min=0;max=.25+Math.random()*.2}
-    else if(roll<0.85){size=2+Math.random()*1.5;min=.05;max=.4+Math.random()*.2}
-    else{size=3+Math.random()*2.5;min=.1;max=.55}
+    const size=1+Math.random()*3;
     s.className='star';
-    s.style.width=size+'px';
-    s.style.height=size+'px';
-    s.style.left=Math.random()*100+'%';
-    s.style.top=Math.random()*100+'%';
+    s.style.width=size+'px';s.style.height=size+'px';
+    s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
     const c=colors[Math.floor(Math.random()*colors.length)];
     s.style.background='rgb('+c+')';
-    s.style.boxShadow='0 0 '+(size*2.5)+'px rgba('+c+',.6), 0 0 '+(size*6)+'px rgba('+c+',.3)';
-    s.style.setProperty('--d',(1.5+Math.random()*5)+'s');
+    s.style.boxShadow='0 0 '+(size*4)+'px rgba('+c+',.9)';
+    s.style.setProperty('--d',(1.5+Math.random()*4)+'s');
     s.style.setProperty('--o',(-Math.random()*8)+'s');
-    s.style.setProperty('--min',min);
-    s.style.setProperty('--max',max);
+    s.style.setProperty('--min',.1);
+    s.style.setProperty('--max',.8);
     sky.appendChild(s);
   }
-  for(let i=0;i<8;i++){
-    const s=document.createElement('div');
-    const size=5+Math.random()*7;
-    s.className='sparkle';
-    s.style.width=size+'px';
-    s.style.height=size+'px';
-    s.style.left=Math.random()*100+'%';
-    s.style.top=Math.random()*100+'%';
-    s.style.setProperty('--d',(2+Math.random()*4)+'s');
-    s.style.setProperty('--o',(-Math.random()*8)+'s');
-    s.style.setProperty('--min',0);
-    sky.appendChild(s);
+  const snow=document.getElementById('snow');
+  const glyphs=['❄','❅','❆'];
+  for(let i=0;i<10;i++){
+    const f=document.createElement('div');
+    f.className='flake';
+    f.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+    f.style.fontSize=(8+Math.random()*10)+'px';
+    f.style.left=Math.random()*100+'%';
+    f.style.setProperty('--peak',(0.08+Math.random()*0.1).toFixed(2));
+    f.style.setProperty('--t',(14+Math.random()*14)+'s');
+    f.style.setProperty('--o',(-Math.random()*24)+'s');
+    f.style.setProperty('--dx',(Math.random()*60-30)+'px');
+    snow.appendChild(f);
   }
 })();
 
-const ADMIN_LOGIN="famesnewyear2027";
-const ADMIN_PASSWORD="fames30.12.2026";
 const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
+const ADMIN_PASSWORD="fames30.12.2026";
 
-let allGuests=[];
-let searchQ='';
-let statusFilter='all';
-
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
-function fmt(iso){if(!iso)return '—';try{return new Date(iso).toLocaleString('ru-RU')}catch(e){return iso}}
-
-function login(){
-  const l=document.getElementById('login').value.trim();
+/* ── Пароль-шторка: пароль живёт в рамках сессии вкладки ── */
+function unlock(){
   const p=document.getElementById('pwd').value;
-  const gerr=document.getElementById('gerr');
-  if(l===ADMIN_LOGIN&&p===ADMIN_PASSWORD){
-    sessionStorage.setItem('fames_admin','1');
-    showPanel();
+  if(p===ADMIN_PASSWORD){
+    sessionStorage.setItem('fames_org','1');
+    document.getElementById('gate').classList.add('hidden');
+    document.getElementById('content').classList.remove('hidden');
+    startListeners();
   }else{
-    gerr.textContent='Неверный логин или пароль';
+    document.getElementById('gerr').textContent='Неверный пароль';
+    document.getElementById('pwd').value='';
   }
 }
-function logout(){sessionStorage.removeItem('fames_admin');location.reload()}
+document.getElementById('pwd').addEventListener('keydown',function(e){if(e.key==='Enter')unlock()});
+if(sessionStorage.getItem('fames_org')==='1'){
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('content').classList.remove('hidden');
+  startListeners();
+}
 
-function refresh(){
-  db.collection('guests').get().then(snap=>{
-    allGuests=snap.docs.map(d=>Object.assign({code:d.id},d.data()))
-      .sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
-    renderStats();
-    renderChart();
-    renderRows();
-    document.getElementById('updTime').textContent='обновлено '+new Date().toLocaleTimeString('ru-RU');
-  }).catch(e=>{
-    document.getElementById('rows').innerHTML='<tr><td colspan="6" style="text-align:center;color:#ff7b7b">Ошибка: '+esc(e.code||e.message)+'</td></tr>';
+/* ── Данные гостей: один слушатель на всё — сводку, статистику и таблицу ── */
+let latestRows=[];
+function startListeners(){
+  db.collection('guests').orderBy('createdAt','desc').onSnapshot(function(snap){
+    latestRows=snap.docs.map(function(d){return d.data()});
+    renderSurvey(latestRows);
+    renderStats(latestRows);
+    renderTable(latestRows);
+  },function(err){
+    document.getElementById('srTotal').textContent='· нет доступа к базе';
+    document.getElementById('tbody').innerHTML='<tr><td colspan="5" class="nodata">Нет доступа к базе. Проверьте правила Firestore — чтение коллекции guests должно быть разрешено</td></tr>';
   });
 }
 
-function renderStats(){
-  let on=0;allGuests.forEach(g=>{if(g.used)on++});
-  document.getElementById('cTotal').textContent=allGuests.length;
-  document.getElementById('cOn').textContent=on;
-  document.getElementById('cWait').textContent=allGuests.length-on;
-}
+/* ── Сводка опросника ── */
+var LABELS={
+  friends:{icon:'🤝',name:'От друзей или знакомых'},
+  channel:{icon:'📢',name:'Из Telegram-канала'},
+  socials:{icon:'📱',name:'Из социальных сетей'},
+  other:{icon:'✍️',name:'Свой вариант'}
+};
+var ORDER=['friends','channel','socials','other'];
 
-function renderChart(){
-  const box=document.getElementById('chart');
-  const now=new Date();
-  const days=[];
-  for(let i=9;i>=0;i--){days.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i))}
-  const counts=days.map(d=>allGuests.filter(g=>{
-    if(!g.createdAt)return false;
-    const c=new Date(g.createdAt);
-    return c.getFullYear()===d.getFullYear()&&c.getMonth()===d.getMonth()&&c.getDate()===d.getDate();
-  }).length);
-  let max=1;counts.forEach(n=>{if(n>max)max=n});
-  box.innerHTML=days.map((d,i)=>{
-    const h=Math.max(3,Math.round(counts[i]/max*100));
-    const label=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
-    return '<div class="bar-w"><div class="bar" style="height:'+h+'%" title="'+counts[i]+' регистраций"></div><div class="bar-l">'+label+'</div><div class="bar-n">'+counts[i]+'</div></div>';
-  }).join('');
-}
+function renderSurvey(rows){
+  var total=0;
+  var counts={friends:0,channel:0,socials:0,other:0,noanswer:0};
+  var custom=[];
+  rows.forEach(function(d){
+    total++;
+    var s=d.source;
+    if(s in counts)counts[s]++;
+    else counts.noanswer++;
+    if(s==='other'&&d.sourceCustom)custom.push(d.sourceCustom);
+  });
 
-function renderRows(){
-  let list=allGuests;
-  if(statusFilter==='wait')list=list.filter(g=>!g.used);
-  if(statusFilter==='used')list=list.filter(g=>g.used);
-  const q=searchQ.trim().toLowerCase();
-  if(q)list=list.filter(g=>String(g.name||'').toLowerCase().indexOf(q)>=0||String(g.code||'').toLowerCase().indexOf(q)>=0);
-  const tbody=document.getElementById('rows');
-  const foundEl=document.getElementById('found');
-  const narrowed=(statusFilter!=='all'||q);
-  foundEl.textContent=narrowed?('Найдено: '+list.length+' из '+allGuests.length):'';
-  if(!list.length){
-    tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#cbb27a">'+(allGuests.length?'Ничего не найдено':'Пока нет зарегистрированных гостей')+'</td></tr>';
-    return;
-  }
-  tbody.innerHTML=list.map(g=>
-    '<tr><td class="code-cell">'+esc(g.code)+'</td><td>'+esc(g.name)+'</td><td>'+esc(g.contact)+'</td><td>'+fmt(g.createdAt)+'</td><td class="'+(g.used?'st-on">Отмечен на входе':'st-wait">Ожидает входа')+'</td><td><button class="del" onclick="del(\''+esc(g.code)+'\')">Удалить</button></td></tr>'
-  ).join('');
-}
+  document.getElementById('srTotal').textContent='· всего '+total;
 
-function setFilter(btn,f){
-  statusFilter=f;
-  document.querySelectorAll('.chip').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  renderRows();
-}
+  var chips=document.getElementById('srChips');
+  chips.innerHTML='';
+  ORDER.forEach(function(key){
+    var c=counts[key];
+    var pct=total?Math.round(c/total*100):0;
+    var el=document.createElement('div');
+    el.className='sr-chip';
+    el.innerHTML='<span class="ic">'+LABELS[key].icon+'</span>'+
+      '<span class="num">'+c+'</span>'+
+      '<span class="pct">'+pct+'%</span>';
+    chips.appendChild(el);
+  });
 
-function exportCsv(){
-  const rows=[['Код','ФИО','Дата рождения','Дата регистрации','Статус']];
-  allGuests.forEach(g=>rows.push([g.code,g.name||'',g.birth||'',fmt(g.createdAt),g.used?'Отмечен на входе':'Ожидает входа']));
-  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='fames-guests.csv';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
-
-function showPanel(){
-  document.getElementById('gate').classList.add('hidden');
-  document.getElementById('panel').classList.remove('hidden');
-  refresh();
-  setInterval(refresh,30000);
-}
-
-async function del(code){
-  if(!confirm('Удалить гостя '+code+'?'))return;
-  try{await db.collection('guests').doc(code).delete();refresh()}
-  catch(e){alert('Ошибка: '+(e.code||e.message))}
-}
-
-if(sessionStorage.getItem('fames_admin')==='1')showPanel();
-document.getElementById('pwd').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
-</script>
-<!-- ═══ ОТЧЁТ ПО ОПРОСНИКУ «ОТКУДА ВЫ О НАС УЗНАЛИ» ═══ -->
-<style>
-.sr{background:rgba(20,14,7,.55);border:1px solid rgba(233,201,106,.25);border-radius:24px;padding:22px;margin:26px 0;font-family:'Montserrat',Arial,sans-serif;color:#f2e6c6}
-.sr-title{text-align:center;color:#e9c96a;font-size:15px;font-weight:800;letter-spacing:2px;margin-bottom:4px}
-.sr-total{text-align:center;color:#cbb27a;font-size:12px;letter-spacing:1px;margin-bottom:18px}
-.sr-row{margin-bottom:14px}
-.sr-top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:6px}
-.sr-label{color:#f2e6c6}
-.sr-num{color:#e9c96a;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sr-num small{color:#cbb27a;font-weight:400;font-size:11px;margin-left:5px}
-.sr-bar{height:10px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden;border:1px solid rgba(233,201,106,.18)}
-.sr-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#dcb75a,#f0d488);width:0;transition:width .6s ease}
-.sr-fill.zero{background:rgba(233,201,106,.2)}
-.sr-sub{margin:4px 0 0;padding:0;list-style:none}
-.sr-sub li{font-size:12px;color:#cbb27a;line-height:1.7;padding-left:16px;position:relative}
-.sr-sub li::before{content:'↳';position:absolute;left:0;color:#8a764d}
-.sr-foot{font-size:11px;color:#8a764d;text-align:center;margin-top:14px;letter-spacing:1px}
-.sr-err{color:#ff7b7b;font-size:13px;text-align:center;padding:10px 0}
-</style>
-
-<div class="sr">
-  <p class="sr-title">✨ ОТКУДА ВАС УЗНАЛИ?</p>
-  <p class="sr-total" id="srTotal">Загружаем…</p>
-  <div id="srRows"></div>
-  <div class="sr-sub" id="srCustom"></div>
-  <p class="sr-foot">Данные обновляются автоматически при каждой новой регистрации</p>
-</div>
-
-<script>
-(function(){
-  var fbConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
-  try{
-    if(!firebase.apps.some(function(a){return a.name==='surveyApp'})){
-      firebase.initializeApp(fbConfig,'surveyApp');
-    }
-  }catch(e){}
-
-  var LABELS={
-    friends:{name:'🤝 От друзей или знакомых'},
-    channel:{name:'📢 Из Telegram-канала'},
-    socials:{name:'📱 Из социальных сетей'},
-    other:{name:'✍️ Свой вариант'}
-  };
-  var ORDER=['friends','channel','socials','other'];
-
-  function render(rows){
-    var total=0;
-    var counts={friends:0,channel:0,socials:0,other:0,noanswer:0};
-    var custom=[];
-    rows.forEach(function(doc){
-      var d=doc.data();
-      total++;
-      var s=d.source;
-      if(s in counts)counts[s]++;
-      else counts.noanswer++;
-      if(s==='other'&&d.sourceCustom)custom.push(d.sourceCustom);
+  var host=document.getElementById('srRows');
+  host.innerHTML='';
+  ORDER.forEach(function(key){
+    var c=counts[key];
+    var pct=total?Math.round(c/total*100):0;
+    var row=document.createElement('div');
+    row.className='sr-row';
+    row.innerHTML=
+      '<div class="sr-top"><span class="sr-label">'+LABELS[key].icon+' '+LABELS[key].name+'</span>'+
+      '<span class="sr-num">'+c+'<small>· '+pct+'%</small></span></div>'+
+      '<div class="sr-bar"><div class="sr-fill'+(c?'':' zero')+'"></div></div>';
+    host.appendChild(row);
+    requestAnimationFrame(function(){
+      row.querySelector('.sr-fill').style.width=(c?pct:0)+'%';
     });
+  });
 
-    document.getElementById('srTotal').textContent='Всего ответов: '+total+(total===0?' · пока никого':'');
-
-    var host=document.getElementById('srRows');
-    host.innerHTML='';
-    ORDER.forEach(function(key){
-      var c=counts[key];
-      var pct=total?Math.round(c/total*100):0;
-      var row=document.createElement('div');
-      row.className='sr-row';
-      row.innerHTML=
-        '<div class="sr-top"><span class="sr-label">'+LABELS[key].name+'</span>'+
-        '<span class="sr-num">'+c+'<small>· '+pct+'%</small></span></div>'+
-        '<div class="sr-bar"><div class="sr-fill'+(c?'':' zero')+'"></div></div>';
-      host.appendChild(row);
-      requestAnimationFrame(function(){
-        row.querySelector('.sr-fill').style.width=(c?pct:0)+'%';
-      });
-      if(key==='other'&&custom.length){
-        var ul=document.getElementById('srCustom');
-        ul.innerHTML='';
-        custom.slice(0,10).forEach(function(txt){
-          var li=document.createElement('li');
-          li.textContent=txt;
-          ul.appendChild(li);
-        });
-        if(custom.length>10){
-          var li=document.createElement('li');
-          li.textContent='…и ещё '+(custom.length-10);
-          ul.appendChild(li);
-        }
-      }
+  if(counts.noanswer){
+    var row=document.createElement('div');
+    row.className='sr-row';
+    row.innerHTML=
+      '<div class="sr-top"><span class="sr-label" style="color:#8a764d">· Регистрация без ответа</span>'+
+      '<span class="sr-num" style="color:#8a764d">'+counts.noanswer+'<small>· '+(total?Math.round(counts.noanswer/total*100):0)+'%</small></span></div>'+
+      '<div class="sr-bar"><div class="sr-fill zero"></div></div>';
+    host.appendChild(row);
+    requestAnimationFrame(function(){
+      row.querySelector('.sr-fill').style.width=(total?Math.round(counts.noanswer/total*100):0)+'%';
     });
-
-    if(counts.noanswer){
-      var row=document.createElement('div');
-      row.className='sr-row';
-      row.innerHTML=
-        '<div class="sr-top"><span class="sr-label" style="color:#8a764d">•· Регистрация без ответа</span>'+
-        '<span class="sr-num" style="color:#8a764d">'+counts.noanswer+'<small>· '+(total?Math.round(counts.noanswer/total*100):0)+'%</small></span></div>'+
-        '<div class="sr-bar"><div class="sr-fill zero"></div></div>';
-      host.appendChild(row);
-      requestAnimationFrame(function(){
-        row.querySelector('.sr-fill').style.width=(total?Math.round(counts.noanswer/total*100):0)+'%';
-      });
-    }
   }
 
-  function start(){
+  var ul=document.getElementById('srCustom');
+  ul.innerHTML='';
+  custom.slice(0,10).forEach(function(txt){
+    var li=document.createElement('li');
+    li.textContent=txt;
+    ul.appendChild(li);
+  });
+  if(custom.length>10){
+    var li=document.createElement('li');
+    li.textContent='…и ещё '+(custom.length-10);
+    ul.appendChild(li);
+  }
+}
+
+/* ── Статистика гостей ── */
+function renderStats(rows){
+  const total=rows.length;
+  const used=rows.filter(function(r){return r.used}).length;
+  const today=rows.filter(function(r){
+    if(!r.createdAt)return false;
+    try{return new Date(r.createdAt).toDateString()===new Date().toDateString()}catch(e){return false}
+  }).length;
+  const box=document.getElementById('statrow');
+  box.innerHTML='';
+  [[total,'ВСЕГО ГОСТЕЙ'],[used,'ОТМЕЧЕНЫ НА ВХОДЕ'],[total-used,'ЖДУТСЯ'],[today,'РЕГИСТРАЦИЙ СЕГОДНЯ']].forEach(function(p){
+    const el=document.createElement('div');
+    el.className='stat';
+    el.innerHTML='<span class="n">'+p[0]+'</span><span class="t">'+p[1]+'</span>';
+    box.appendChild(el);
+  });
+}
+
+/* ── Живой список гостей ── */
+function srcLabel(r){
+  if(LABELS[r.source])return LABELS[r.source].icon+' '+LABELS[r.source].name;
+  return '· без ответа';
+}
+function renderTable(rows){
+  const tbody=document.getElementById('tbody');
+  const nodata=document.getElementById('nodata');
+  if(!rows.length){tbody.innerHTML='';nodata.style.display='block';return}
+  nodata.style.display='none';
+  tbody.innerHTML='';
+  rows.forEach(function(r){
+    const tr=document.createElement('tr');
+    let when='—';
     try{
-      firebase.app('surveyApp').firestore().collection('guests').onSnapshot(
-        function(snap){render(snap.docs)},
-        function(err){
-          document.getElementById('srTotal').textContent='';
-          document.getElementById('srRows').innerHTML='<p class="sr-err">Нет доступа к базе. Проверьте правила Firestore — чтение коллекции guests должно быть разрешено</p>';
-        }
-      );
-    }catch(e){
-      document.getElementById('srRows').innerHTML='<p class="sr-err">Не удалось подключиться к базе: '+e.message+'</p>';
-    }
-  }
-  start();
-})();
+      if(r.createdAt)when=new Date(r.createdAt).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    }catch(e){}
+    tr.innerHTML=
+      '<td>'+String(r.name||'').replace(/</g,'&lt;')+'</td>'+
+      '<td class="tcode">'+String(r.__id||'').replace(/</g,'&lt;')+'</td>'+
+      '<td>'+srcLabel(r)+(r.sourceCustom?'<br><span class="tdim">↳ '+String(r.sourceCustom).replace(/</g,'&lt;')+'</span>':'')+'</td>'+
+      '<td class="'+(r.used?'tok':'twait')+'">'+(r.used?'пришёл':'ждётся')+'</td>'+
+      '<td class="tdim">'+when+'</td>';
+    tbody.appendChild(tr);
+  });
+}
 </script>
-<!-- ═══ КОНЕЦ ОТЧЁТА ═══ -->
 </body>
 </html>
