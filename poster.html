@@ -35,8 +35,10 @@ h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size
 .row:last-child{border-bottom:none}
 .k{font-size:11px;letter-spacing:3px;color:#8a764d;white-space:nowrap;padding-top:3px}
 .v{font-size:15px;font-weight:700;color:#f2e6c6;text-align:right}
-button{width:100%;margin-top:4px;padding:16px;border:none;border-radius:22px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif;text-decoration:none;display:block;text-align:center}
-button:hover{filter:brightness(1.08)}
+/* Красная кнопка регистрации: крупнее обычной, по центру */
+.regwrap{text-align:center;margin:30px 0 10px}
+.regbtn{display:inline-block;padding:18px 56px;border-radius:26px;background:linear-gradient(135deg,#e8574f,#c0392b);color:#fff;font-size:18px;font-weight:800;letter-spacing:2px;text-decoration:none;box-shadow:0 0 28px rgba(232,87,79,.45);font-family:'Montserrat',Arial,sans-serif}
+.regbtn:hover{filter:brightness(1.1)}
 </style>
 </head>
 <body>
@@ -78,7 +80,9 @@ button:hover{filter:brightness(1.08)}
     <div class="row"><span class="k">ВХОД</span><span class="v">По билету с QR-кодом</span></div>
   </div>
 
-  <a class="button" href="index.html">Зарегистрироваться</a>
+  <div class="regwrap">
+    <a class="regbtn" href="index.html">Зарегистрироваться</a>
+  </div>
 </div>
 <script>
 /* Звёздное небо — как на главной: 200 звёзд + 14 искристых */
