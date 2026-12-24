@@ -60,6 +60,10 @@ button:hover{filter:brightness(1.08)}
 .until{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
 .qr{display:block;margin:16px auto 8px;background:#fff;border-radius:14px;padding:10px}
 .note{font-size:12px;color:#cbb27a;text-align:center;margin-top:10px}
+/* Талон-напоминание о конкурсе */
+.contest{margin-top:18px;padding:16px 18px;border:1px dashed rgba(233,201,106,.55);border-radius:18px;background:rgba(233,201,106,.07);text-align:center}
+.contest .ct{color:#e9c96a;font-size:13px;font-weight:800;letter-spacing:2px;margin-bottom:8px}
+.contest p{font-size:13px;line-height:1.6}
 .links{display:flex;gap:26px;justify-content:center;padding:6px 0 14px}
 .links a{color:#cbb27a;text-decoration:none;letter-spacing:3px;font-size:12px;border-bottom:1px solid rgba(233,201,106,.3);padding-bottom:2px}
 .confetti{position:fixed;top:-20px;z-index:9999;pointer-events:none;width:10px;height:14px;opacity:.9;animation:fall linear forwards}
@@ -95,7 +99,7 @@ button:hover{filter:brightness(1.08)}
     </div>
     <div class="ownwrap" id="ownwrap">
       <label>ВАШ ВАРИАНТ (НЕОБЯЗАТЕЛЬНО)</label>
-<input id="ownText">
+      <input id="ownText">
     </div>
     <p class="qhint">Без ответа на этот вопрос билет не получить 🙂</p>
 
@@ -111,6 +115,14 @@ button:hover{filter:brightness(1.08)}
     <img id="qr" class="qr" width="220" height="220" alt="QR-код">
     <p class="note">Покажите этот QR-код на входе.</p>
     <p class="until">Билет действует до 31 декабря, 05:00</p>
+
+    <div class="contest">
+      <p class="ct">🎄 КОНКУРС ВЕЧЕРА</p>
+      <p>В эту ночь мы выберем <b>самую красивую и обаятельную снегурочку</b> и <b>самого крутого и весёлого деда мороза</b>!</p>
+      <p>Снегурочке — бутылка шампанского 🍾<br>Деду морозу — целый ром 🥃</p>
+      <p>Позаботьтесь об образе заранее — победителей выбираем всем залом!</p>
+    </div>
+
     <button onclick="location.reload()">Готово</button>
   </div>
 
