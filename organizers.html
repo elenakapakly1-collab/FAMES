@@ -24,13 +24,15 @@ body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#12
 .wrap{position:relative;z-index:1;max-width:900px;margin:0 auto}
 h1{text-align:center;color:#e9c96a;letter-spacing:8px;font-weight:800;font-size:28px;margin-bottom:6px}
 .sub{text-align:center;color:#cbb27a;letter-spacing:4px;font-size:12px;margin-bottom:24px}
-/* Пароль-шторка */
+/* Экран входа: логин + пароль */
 #gate{position:fixed;inset:0;z-index:50;background:rgba(11,8,5,.97);display:flex;align-items:center;justify-content:center;padding:20px}
 .gatebox{background:rgba(20,14,7,.8);border:1px solid rgba(233,201,106,.3);border-radius:24px;padding:30px;max-width:360px;width:100%;text-align:center}
 .gatebox h2{color:#e9c96a;font-size:15px;letter-spacing:3px;margin-bottom:18px;font-weight:800}
+.gatebox label{display:block;font-size:11px;letter-spacing:3px;color:#cbb27a;margin:12px 0 6px;text-align:left}
+.gatebox label:first-of-type{margin-top:0}
 .gatebox input{width:100%;padding:13px;border-radius:18px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.5);color:#f2e6c6;font-size:16px;text-align:center;font-family:'Montserrat',Arial,sans-serif}
 .gatebox input:focus{outline:none;border-color:#e9c96a}
-.gatebox button{width:100%;margin-top:14px;padding:13px;border:none;border-radius:20px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
+.gatebox button{width:100%;margin-top:16px;padding:13px;border:none;border-radius:20px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
 .gerr{color:#ff7b7b;font-size:12px;margin-top:10px;min-height:16px}
 .hidden{display:none}
 /* ── Сводка опросника (компактная, в самом верху) ── */
@@ -59,7 +61,6 @@ h1{text-align:center;color:#e9c96a;letter-spacing:8px;font-weight:800;font-size:
 .sr-sub{margin:6px 0 0;padding:0;list-style:none}
 .sr-sub li{font-size:12px;color:#cbb27a;line-height:1.7;padding-left:16px;position:relative}
 .sr-sub li::before{content:'↳';position:absolute;left:0;color:#8a764d}
-.sr-err{color:#ff7b7b;font-size:13px;padding:8px 0}
 /* ── Статистика гостей ── */
 .statrow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
 .stat{flex:1 1 140px;background:rgba(20,14,7,.55);border:1px solid rgba(233,201,106,.25);border-radius:18px;padding:14px;text-align:center}
@@ -84,11 +85,14 @@ tr:hover td{background:rgba(233,201,106,.04)}
 <div id="sky"></div>
 <div id="snow"></div>
 
-<!-- Пароль-шторка: содержание не видно, пока не введён пароль организатора -->
+<!-- Экран входа: логин + пароль, без них содержимое не видно -->
 <div id="gate">
   <div class="gatebox">
-    <h2>ДОСТУП ОРГАНИЗАТОРА</h2>
-    <input id="pwd" type="password" placeholder="Пароль" autocomplete="off">
+    <h2>ВХОД ОРГАНИЗАТОРА</h2>
+    <label>ЛОГИН</label>
+    <input id="login" autocomplete="off">
+    <label>ПАРОЛЬ</label>
+    <input id="pwd" type="password" autocomplete="off">
     <button onclick="unlock()">ВОЙТИ</button>
     <p class="gerr" id="gerr"></p>
   </div>
@@ -173,18 +177,22 @@ tr:hover td{background:rgba(233,201,106,.04)}
 const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
+
+/* ── Данные для входа. Поменяйте на свои, если хотите другие ── */
+const ADMIN_LOGIN="fames";
 const ADMIN_PASSWORD="fames30.12.2026";
 
-/* ── Пароль-шторка: пароль живёт в рамках сессии вкладки ── */
+/* ── Вход: логин и пароль проверяются вместе ── */
 function unlock(){
+  const l=document.getElementById('login').value.trim();
   const p=document.getElementById('pwd').value;
-  if(p===ADMIN_PASSWORD){
+  if(l===ADMIN_LOGIN&&p===ADMIN_PASSWORD){
     sessionStorage.setItem('fames_org','1');
     document.getElementById('gate').classList.add('hidden');
     document.getElementById('content').classList.remove('hidden');
     startListeners();
   }else{
-    document.getElementById('gerr').textContent='Неверный пароль';
+    document.getElementById('gerr').textContent='Неверный логин или пароль';
     document.getElementById('pwd').value='';
   }
 }
@@ -196,13 +204,12 @@ if(sessionStorage.getItem('fames_org')==='1'){
 }
 
 /* ── Данные гостей: один слушатель на всё — сводку, статистику и таблицу ── */
-let latestRows=[];
 function startListeners(){
   db.collection('guests').orderBy('createdAt','desc').onSnapshot(function(snap){
-    latestRows=snap.docs.map(function(d){return d.data()});
-    renderSurvey(latestRows);
-    renderStats(latestRows);
-    renderTable(latestRows);
+    const rows=snap.docs.map(function(d){return d.data()});
+    renderSurvey(rows);
+    renderStats(rows);
+    renderTable(rows);
   },function(err){
     document.getElementById('srTotal').textContent='· нет доступа к базе';
     document.getElementById('tbody').innerHTML='<tr><td colspan="5" class="nodata">Нет доступа к базе. Проверьте правила Firestore — чтение коллекции guests должно быть разрешено</td></tr>';
