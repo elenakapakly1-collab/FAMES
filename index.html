@@ -48,16 +48,16 @@ button:hover{filter:brightness(1.08)}
   96%{opacity:0}
   100%{transform:translate(var(--dx),58px) rotate(55deg);opacity:0}
 }
-/* Неровная снежная шапка на верхнем крае кнопки */
-.snowcap{position:absolute;top:-9px;left:4%;right:4%;height:13px;background:#fdfdff;border-radius:8px 12px 6px 10px;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.snowcap::after{content:'';position:absolute;left:-4px;right:-4px;top:7px;height:9px;
+/* Неровная снежная шапка на верхнем крае кнопки (тонкая) */
+.snowcap{position:absolute;top:-7px;left:4%;right:4%;height:8px;background:#fdfdff;border-radius:6px 9px 4px 7px;z-index:2;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.snowcap::after{content:'';position:absolute;left:-3px;right:-3px;top:5px;height:6px;
   background:
-    radial-gradient(circle at 6px 1px,#fdfdff 5px,transparent 5.7px) 0 0/17px 9px repeat-x,
-    radial-gradient(circle at 5px 0,#fdfdff 3.6px,transparent 4.2px) 8px 3px/22px 9px repeat-x,
-    radial-gradient(circle at 8px 1px,#fdfdff 4.6px,transparent 5.3px) 3px 2px/26px 9px repeat-x;
+    radial-gradient(circle at 5px 1px,#fdfdff 3.4px,transparent 4px) 0 0/13px 6px repeat-x,
+    radial-gradient(circle at 4px 0,#fdfdff 2.4px,transparent 2.9px) 6px 2px/17px 6px repeat-x,
+    radial-gradient(circle at 6px 1px,#fdfdff 3px,transparent 3.6px) 2px 1px/19px 6px repeat-x;
 }
-.snowcap::before{content:'';position:absolute;top:-4px;left:8%;width:20px;height:10px;background:#fdfdff;border-radius:50% 50% 42% 42%;
-  box-shadow:36px 2px 0 -1px #fdfdff,-24px 1px 0 -2px #fdfdff,72px 3px 0 0 #fdfdff,112px 1px 0 -2px #fdfdff,148px 3px 0 -1px #fdfdff,186px 2px 0 -2px #fdfdff,224px 1px 0 -1px #fdfdff,262px 3px 0 0 #fdfdff,300px 2px 0 -2px #fdfdff}
+.snowcap::before{content:'';position:absolute;top:-3px;left:8%;width:16px;height:7px;background:#fdfdff;border-radius:50% 50% 42% 42%;
+  box-shadow:34px 2px 0 -1px #fdfdff,-22px 1px 0 -2px #fdfdff,68px 2px 0 0 #fdfdff,106px 1px 0 -2px #fdfdff,142px 2px 0 -1px #fdfdff,178px 1px 0 -2px #fdfdff,214px 2px 0 0 #fdfdff,250px 1px 0 -2px #fdfdff,286px 2px 0 -1px #fdfdff} 
 /* Санта пролетает один раз; картинка santa.png, чёрный фон растворяется */
 .santa{position:fixed;top:56px;left:-160px;z-index:3;width:170px;pointer-events:none;mix-blend-mode:screen;filter:drop-shadow(0 0 16px rgba(233,201,106,.55));animation:santafly 6s ease-in-out forwards}
 @keyframes santafly{
