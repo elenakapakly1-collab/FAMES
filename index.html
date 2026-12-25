@@ -464,14 +464,13 @@ async function register(){
     if(selSource==='other'&&own)rec.sourceCustom=own;
     for(let i=0;i<10;i++){
       const c='FAMES-'+Math.floor(1000+Math.random()*9000);
-      try{
-        await window.__famesDB.collection('guests').doc(c).create(rec);
+              const ref=window.__famesDB.collection('guests').doc(c);
+        const snap=await ref.get();
+        if(snap.exists)continue;
+        await ref.set(rec);
         code=c;
         break;
-      }catch(we){
-        if(we&&we.code==='already-exists')continue;
-        throw we;
-      }
+
     }
     if(!code)throw new Error('Не удалось создать код — попробуйте ещё раз');
     localStorage.setItem(KEY,JSON.stringify({code:code,name:name}));
