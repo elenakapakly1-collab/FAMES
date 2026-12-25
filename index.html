@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FAMES · Регистрация</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;background:radial-gradient(circle at 50% 0%,#221a0e 0%,#120d06 55%,#0b0805 100%);color:#f2e6c6;font-family:'Montserrat',Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px;overflow-x:hidden}
@@ -130,10 +128,85 @@ button:hover{filter:brightness(1.08)}
     <a href="organizers.html">ОРГАНИЗАТОРАМ</a>
   </div>
 </div>
+
+<!-- СЧЁТЧИК: отдельный блок, он первым делом запускается и ничем не блокируется -->
 <script>
-/* База объявлена первой строкой — обращения к ней в любом месте кода безопасны */
-var db=null;
-var fbReady=false;
+try{
+  var EVENT_DAY=new Date(2026,11,30);
+  var targetMs=new Date('2026-12-30T23:00:00+03:00').getTime();
+  var newYearMs=new Date('2027-01-01T00:00:00+03:00').getTime();
+  var shownShow=false;
+  function showCelebration(kind){
+    if(shownShow)return;
+    shownShow=true;
+    if(typeof window.confetti==='function'){
+      window.confetti();
+      if(kind==='fw'&&typeof window.startShow==='function')window.startShow();
+      else{setTimeout(window.confetti,2500);setTimeout(window.confetti,5000)}
+    }
+  }
+  function updCount(){
+    try{
+      var el=document.getElementById('count');
+      var now=Date.now();
+      if(now>=newYearMs){el.textContent='🎉 С НОВЫМ ГОДОМ!';el.classList.add('today');showCelebration('fw');return}
+      if(now>=targetMs){el.textContent='🎆 С НАСТУПАЮЩИМ 2027!';el.classList.add('today');showCelebration('fw');return}
+      var d0=new Date(now);
+      if(d0.getFullYear()===EVENT_DAY.getFullYear()&&d0.getMonth()===EVENT_DAY.getMonth()&&d0.getDate()===EVENT_DAY.getDate()){
+        el.textContent='Мероприятие сегодня!';el.classList.add('today');showCelebration('conf');return;
+      }
+      var diff=targetMs-now;
+      var d=Math.floor(diff/86400000);
+      var h=Math.floor(diff%86400000/3600000);
+      var m=Math.floor(diff%3600000/60000);
+      var s=Math.floor(diff%60000/1000);
+      el.textContent='До мероприятия · '+d+' дн. '+h+' ч. '+m+' мин. '+s+' с.';
+    }catch(e){}
+  }
+  updCount();setInterval(updCount,1000);
+}catch(e){/* счётчик не должен ломать остальное */}
+</script>
+
+<!-- Firebase: основной CDN, при блокировке подключится запасной -->
+<script>
+  window.__fbLoadQueue=[];
+  function loadFirebase(urls,i,ok,fail){
+    if(i>=urls.length){fail();return}
+    var s=document.createElement('script');
+    s.src=urls[i];
+    s.onload=function(){
+      if(typeof firebase==='undefined'||!firebase.initializeApp){loadFirebase(urls,i+1,ok,fail);return}
+      ok();
+    };
+    s.onerror=function(){loadFirebase(urls,i+1,ok,fail)};
+    document.head.appendChild(s);
+  }
+  loadFirebase(
+    ['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js'],
+    0,
+    function(){loadFirebase(
+      ['https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js','https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js'],
+      0,
+      function(){
+        try{
+          firebase.initializeApp({apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"});
+          window.__famesDB=firebase.firestore();
+          window.__fbReady=true;
+        }catch(e){console.error('Firebase init: '+e)}
+        window.__fbLoadQueue.forEach(function(f){f()});
+        window.__fbLoadQueue=[];
+      },
+      function(){window.__fbLoadQueue.forEach(function(f){f()});window.__fbLoadQueue=[]}
+    )},
+    function(){window.__fbLoadQueue.forEach(function(f){f()});window.__fbLoadQueue=[]}
+  );
+</script>
+
+<script>
+/* Билет: один на устройство, живёт до 31.12.2026 05:00 */
+const EXPIRY=new Date('2026-12-31T05:00:00+03:00');
+const KEY='fames_ticket';
+const ADMIN_PASSWORD="fames30.12.2026";
 
 /* Звёздное небо: 200 звёзд, все очень разные */
 (function(){
@@ -192,62 +265,6 @@ var fbReady=false;
     snow.appendChild(f);
   }
 })();
-
-/* Счётчик и праздничные состояния:
-   30.12 весь день  — «Мероприятие сегодня!» + конфетти при входе
-   30.12 23:00 — 31.12 23:59 — «С НАСТУПАЮЩИМ 2027!» + салют ~10 с на каждом входе
-   с 01.01 00:00 — «С НОВЫМ ГОДОМ!» + тот же салют ~10 с
-   Стоит ДО Firebase: отсчёт тикает всегда, даже если Firebase не загрузился */
-const EVENT_DAY=new Date(2026,11,30);
-(function(){
-  const target=new Date('2026-12-30T23:00:00+03:00').getTime();
-  const newYear=new Date('2027-01-01T00:00:00+03:00').getTime();
-  let shown=false;
-  function upd(){
-    const el=document.getElementById('count');
-    const now=Date.now();
-    if(now>=newYear){
-      el.textContent='🎉 С НОВЫМ ГОДОМ!';
-      el.classList.add('today');
-      if(!shown){startShow();shown=true}
-      return;
-    }
-    if(now>=target){
-      el.textContent='🎆 С НАСТУПАЮЩИМ 2027!';
-      el.classList.add('today');
-      if(!shown){startShow();shown=true}
-      return;
-    }
-    if(now.getFullYear()===EVENT_DAY.getFullYear()&&now.getMonth()===EVENT_DAY.getMonth()&&now.getDate()===EVENT_DAY.getDate()){
-      el.textContent='Мероприятие сегодня!';
-      el.classList.add('today');
-      if(!shown){confetti();setTimeout(confetti,2500);setTimeout(confetti,5000);shown=true}
-      return;
-    }
-    const diff=target-now;
-    const d=Math.floor(diff/86400000);
-    const h=Math.floor(diff%86400000/3600000);
-    const m=Math.floor(diff%3600000/60000);
-    const s=Math.floor(diff%60000/1000);
-    el.textContent='До мероприятия · '+d+' дн. '+h+' ч. '+m+' мин. '+s+' с.';
-  }
-  upd();setInterval(upd,1000);
-})();
-
-/* Firebase: подключение в безопасной обёртке */
-try{
-  const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
-  firebase.initializeApp(firebaseConfig);
-  db=firebase.firestore();
-  fbReady=true;
-}catch(e){
-  console.error('Firebase не запустился: '+e);
-}
-
-/* Билет: один на устройство, живёт до 31.12.2026 05:00 */
-const EXPIRY=new Date('2026-12-31T05:00:00+03:00');
-const KEY='fames_ticket';
-const ADMIN_PASSWORD="fames30.12.2026";
 
 /* Опросник */
 let selSource='';
@@ -324,6 +341,7 @@ function confetti(){
     setTimeout(function(){c.remove()},6000);
   }
 }
+window.confetti=confetti;
 
 /* Салют на canvas: ракеты взлетают и распускаются золотыми искрами */
 const cv=document.getElementById('fw');
@@ -402,6 +420,7 @@ function startShow(){
   },420);
   loop();
 }
+window.startShow=startShow;
 
 async function register(){
   const name=document.getElementById('name').value.trim();
@@ -410,7 +429,10 @@ async function register(){
   const btn=document.querySelector('#formBox button');
   err.textContent='';
   try{
-    if(!fbReady){err.textContent='Нет связи с базой регистрации. Обновите страницу или проверьте интернет';return}
+    if(!window.__fbReady){
+      err.textContent='Подключаемся к базе… подождите пару секунд и нажмите ещё раз';
+      return;
+    }
     if(!name||!birth){err.textContent='Заполните оба поля';return}
     const b=new Date(birth);
     if(isNaN(b.getTime())){err.textContent='Проверьте дату рождения';return}
@@ -443,7 +465,7 @@ async function register(){
     for(let i=0;i<10;i++){
       const c='FAMES-'+Math.floor(1000+Math.random()*9000);
       try{
-        await db.collection('guests').doc(c).create(rec);
+        await window.__famesDB.collection('guests').doc(c).create(rec);
         code=c;
         break;
       }catch(we){
