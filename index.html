@@ -131,6 +131,10 @@ button:hover{filter:brightness(1.08)}
   </div>
 </div>
 <script>
+/* База объявлена первой строкой — обращения к ней в любом месте кода безопасны */
+var db=null;
+var fbReady=false;
+
 /* Звёздное небо: 200 звёзд, все очень разные */
 (function(){
   const sky=document.getElementById('sky');
@@ -193,7 +197,7 @@ button:hover{filter:brightness(1.08)}
    30.12 весь день  — «Мероприятие сегодня!» + конфетти при входе
    30.12 23:00 — 31.12 23:59 — «С НАСТУПАЮЩИМ 2027!» + салют ~10 с на каждом входе
    с 01.01 00:00 — «С НОВЫМ ГОДОМ!» + тот же салют ~10 с
-   Блок стоит ДО Firebase, чтобы отсчёт тикал всегда, даже если Firebase не загрузился */
+   Стоит ДО Firebase: отсчёт тикает всегда, даже если Firebase не загрузился */
 const EVENT_DAY=new Date(2026,11,30);
 (function(){
   const target=new Date('2026-12-30T23:00:00+03:00').getTime();
@@ -230,11 +234,12 @@ const EVENT_DAY=new Date(2026,11,30);
   upd();setInterval(upd,1000);
 })();
 
-const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
-let db=null;
+/* Firebase: подключение в безопасной обёртке */
 try{
+  const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
   firebase.initializeApp(firebaseConfig);
   db=firebase.firestore();
+  fbReady=true;
 }catch(e){
   console.error('Firebase не запустился: '+e);
 }
@@ -405,7 +410,7 @@ async function register(){
   const btn=document.querySelector('#formBox button');
   err.textContent='';
   try{
-    if(!db){err.textContent='Нет связи с базой регистрации. Обновите страницу или проверьте интернет';return}
+    if(!fbReady){err.textContent='Нет связи с базой регистрации. Обновите страницу или проверьте интернет';return}
     if(!name||!birth){err.textContent='Заполните оба поля';return}
     const b=new Date(birth);
     if(isNaN(b.getTime())){err.textContent='Проверьте дату рождения';return}
