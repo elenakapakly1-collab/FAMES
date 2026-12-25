@@ -36,7 +36,7 @@ h1{text-align:center;color:#e9c96a;letter-spacing:10px;font-weight:800;font-size
 .box{background:rgba(20,14,7,.55);border:1px solid rgba(233,201,106,.25);border-radius:24px;padding:26px;margin-bottom:26px;backdrop-filter:blur(4px)}
 label{display:block;font-size:11px;letter-spacing:3px;color:#cbb27a;margin:16px 0 8px}
 label:first-child{margin-top:0}
-input{width:100%;padding:13px;border-radius:18px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.5);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif}
+input{width:100%;min-width:0;padding:13px;border-radius:18px;border:1px solid rgba(233,201,106,.35);background:rgba(0,0,0,.5);color:#f2e6c6;font-size:16px;font-family:'Montserrat',Arial,sans-serif;-webkit-appearance:none;appearance:none}
 input:focus{outline:none;border-color:#e9c96a}
 button{width:100%;margin-top:22px;padding:15px;border:none;border-radius:22px;background:linear-gradient(135deg,#f0d488,#dcb75a);color:#241a08;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'Montserrat',Arial,sans-serif}
 button:hover{filter:brightness(1.08)}
@@ -450,8 +450,8 @@ async function register(){
     }
     const own=document.getElementById('ownText').value.trim();
     btn.disabled=true;btn.textContent='Отправляем…';
-    /* Атомарное создание кода: create() откажется писать в занятый код,
-       так что при одновременной регистрации два гостя не перезапишут друг друга */
+    /* Код генерируем случайно, проверяем занятость через get(),
+       свободный — записываем через set(). Оба метода есть во всех версиях SDK */
     let code='';
     const rec={
       name:name,
@@ -464,13 +464,12 @@ async function register(){
     if(selSource==='other'&&own)rec.sourceCustom=own;
     for(let i=0;i<10;i++){
       const c='FAMES-'+Math.floor(1000+Math.random()*9000);
-              const ref=window.__famesDB.collection('guests').doc(c);
-        const snap=await ref.get();
-        if(snap.exists)continue;
-        await ref.set(rec);
-        code=c;
-        break;
-
+      const ref=window.__famesDB.collection('guests').doc(c);
+      const snap=await ref.get();
+      if(snap.exists)continue;
+      await ref.set(rec);
+      code=c;
+      break;
     }
     if(!code)throw new Error('Не удалось создать код — попробуйте ещё раз');
     localStorage.setItem(KEY,JSON.stringify({code:code,name:name}));
