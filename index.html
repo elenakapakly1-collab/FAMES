@@ -189,6 +189,47 @@ button:hover{filter:brightness(1.08)}
   }
 })();
 
+/* Счётчик и праздничные состояния:
+   30.12 весь день  — «Мероприятие сегодня!» + конфетти при входе
+   30.12 23:00 — 31.12 23:59 — «С НАСТУПАЮЩИМ 2027!» + салют ~10 с на каждом входе
+   с 01.01 00:00 — «С НОВЫМ ГОДОМ!» + тот же салют ~10 с
+   Блок стоит ДО Firebase, чтобы отсчёт тикал всегда, даже если Firebase не загрузился */
+const EVENT_DAY=new Date(2026,11,30);
+(function(){
+  const target=new Date('2026-12-30T23:00:00+03:00').getTime();
+  const newYear=new Date('2027-01-01T00:00:00+03:00').getTime();
+  let shown=false;
+  function upd(){
+    const el=document.getElementById('count');
+    const now=Date.now();
+    if(now>=newYear){
+      el.textContent='🎉 С НОВЫМ ГОДОМ!';
+      el.classList.add('today');
+      if(!shown){startShow();shown=true}
+      return;
+    }
+    if(now>=target){
+      el.textContent='🎆 С НАСТУПАЮЩИМ 2027!';
+      el.classList.add('today');
+      if(!shown){startShow();shown=true}
+      return;
+    }
+    if(now.getFullYear()===EVENT_DAY.getFullYear()&&now.getMonth()===EVENT_DAY.getMonth()&&now.getDate()===EVENT_DAY.getDate()){
+      el.textContent='Мероприятие сегодня!';
+      el.classList.add('today');
+      if(!shown){confetti();setTimeout(confetti,2500);setTimeout(confetti,5000);shown=true}
+      return;
+    }
+    const diff=target-now;
+    const d=Math.floor(diff/86400000);
+    const h=Math.floor(diff%86400000/3600000);
+    const m=Math.floor(diff%3600000/60000);
+    const s=Math.floor(diff%60000/1000);
+    el.textContent='До мероприятия · '+d+' дн. '+h+' ч. '+m+' мин. '+s+' с.';
+  }
+  upd();setInterval(upd,1000);
+})();
+
 const firebaseConfig={apiKey:"AIzaSyDUtm1sM9zCy_V_OGoycs8KYhwrkRiETDI",authDomain:"fames-adac7.firebaseapp.com",projectId:"fames-adac7",storageBucket:"fames-adac7.firebasestorage.app",messagingSenderId:"793340354767",appId:"1:793340354767:web:0d9483bc36ac4eb5b8d7ba"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
@@ -351,46 +392,6 @@ function startShow(){
   },420);
   loop();
 }
-
-/* Счётчик и праздничные состояния:
-   30.12 весь день  — «Мероприятие сегодня!» + конфетти при входе
-   30.12 23:00 — 31.12 23:59 — «С НАСТУПАЮЩИМ 2027!» + салют ~10 с на каждом входе
-   с 01.01 00:00 — «С НОВЫМ ГОДОМ!» + тот же салют ~10 с */
-const EVENT_DAY=new Date(2026,11,30);
-(function(){
-  const target=new Date('2026-12-30T23:00:00+03:00').getTime();
-  const newYear=new Date('2027-01-01T00:00:00+03:00').getTime();
-  let shown=false;
-  function upd(){
-    const el=document.getElementById('count');
-    const now=Date.now();
-    if(now>=newYear){
-      el.textContent='🎉 С НОВЫМ ГОДОМ!';
-      el.classList.add('today');
-      if(!shown){startShow();shown=true}
-      return;
-    }
-    if(now>=target){
-      el.textContent='🎆 С НАСТУПАЮЩИМ 2027!';
-      el.classList.add('today');
-      if(!shown){startShow();shown=true}
-      return;
-    }
-    if(now.getFullYear()===EVENT_DAY.getFullYear()&&now.getMonth()===EVENT_DAY.getMonth()&&now.getDate()===EVENT_DAY.getDate()){
-      el.textContent='Мероприятие сегодня!';
-      el.classList.add('today');
-      if(!shown){confetti();setTimeout(confetti,2500);setTimeout(confetti,5000);shown=true}
-      return;
-    }
-    const diff=target-now;
-    const d=Math.floor(diff/86400000);
-    const h=Math.floor(diff%86400000/3600000);
-    const m=Math.floor(diff%3600000/60000);
-    const s=Math.floor(diff%60000/1000);
-    el.textContent='До мероприятия · '+d+' дн. '+h+' ч. '+m+' мин. '+s+' с.';
-  }
-  upd();setInterval(upd,1000);
-})();
 
 async function register(){
   const name=document.getElementById('name').value.trim();
