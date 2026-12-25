@@ -60,6 +60,7 @@ button:hover{filter:brightness(1.08)}
 .contest{margin-top:18px;padding:16px 18px;border:1px dashed rgba(233,201,106,.55);border-radius:18px;background:rgba(233,201,106,.07);text-align:center}
 .contest .ct{color:#e9c96a;font-size:13px;font-weight:800;letter-spacing:2px;margin-bottom:8px}
 .contest p{font-size:13px;line-height:1.6}
+.tgbtn{display:none;text-align:center;margin:14px 0 0;padding:15px;border-radius:22px;background:rgba(41,171,226,.15);border:1px solid rgba(41,171,226,.55);color:#54b9e8;font-size:14px;font-weight:700;letter-spacing:1px;text-decoration:none}
 .links{display:flex;gap:26px;justify-content:center;padding:6px 0 14px}
 .links a{color:#cbb27a;text-decoration:none;letter-spacing:3px;font-size:12px;border-bottom:1px solid rgba(233,201,106,.3);padding-bottom:2px}
 .confetti{position:fixed;top:-20px;z-index:9999;pointer-events:none;width:10px;height:14px;opacity:.9;animation:fall linear forwards}
@@ -119,6 +120,8 @@ button:hover{filter:brightness(1.08)}
       <p>Снегурочке — бутылка шампанского 🍾<br>Деду морозу — целый ром 🥃</p>
       <p>Позаботьтесь об образе заранее — победителей выбираем всем залом!</p>
     </div>
+
+    <a id="tgBtn" class="tgbtn" href="#" target="_blank" rel="noopener">📩 Забрать билет в Telegram</a>
 
     <button onclick="location.reload()">Готово</button>
   </div>
@@ -208,6 +211,31 @@ const EXPIRY=new Date('2026-12-31T05:00:00+03:00');
 const KEY='fames_ticket';
 const ADMIN_PASSWORD="fames30.12.2026";
 
+/* chat_id гостя: бот даёт ссылку вида ?chat=123456 — сайт её запоминает.
+   SCRIPT_URL — адрес Apps Script, туда сайт сообщает боту, кому отправить билет */
+const CHAT_KEY='fames_chat';
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzf3Yl6HOpEBZSUCRFOlbUoRNN0kC_YcZWVp4SlK82eD9g_fXTVfvDxwmjXrjzESaQK/exec';
+const SITE_SECRET='fames2027ticket';
+(function(){
+  const p=new URLSearchParams(location.search).get('chat');
+  if(p){localStorage.setItem(CHAT_KEY,p)}
+})();
+function guestChatId(){return localStorage.getItem(CHAT_KEY)||''}
+
+/* Отправка билета в Telegram через Apps Script */
+function sendToBot(t){
+  const chat=guestChatId();
+  if(!chat)return;
+  try{
+    fetch(SCRIPT_URL,{
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({site:'fames',secret:SITE_SECRET,chat_id:chat,code:t.code,name:t.name})
+    });
+  }catch(e){}
+}
+
 /* Звёздное небо: 200 звёзд, все очень разные */
 (function(){
   const sky=document.getElementById('sky');
@@ -286,6 +314,9 @@ function showTicket(t,isNew){
   document.getElementById('guestName').textContent=t.name;
   document.getElementById('code').textContent=t.code;
   document.getElementById('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(ticketUrl(t.code));
+  const tg=document.getElementById('tgBtn');
+  tg.href='https://t.me/FamesEventsBot?start='+encodeURIComponent(t.code);
+  tg.style.display=guestChatId()?'none':'block';
   window.scrollTo(0,0);
 }
 function resetTicket(){
@@ -473,6 +504,7 @@ async function register(){
     }
     if(!code)throw new Error('Не удалось создать код — попробуйте ещё раз');
     localStorage.setItem(KEY,JSON.stringify({code:code,name:name}));
+    sendToBot({code:code,name:name});
     showTicket({code:code,name:name},true);
   }catch(e){
     console.error(e);
